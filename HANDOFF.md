@@ -1,4 +1,79 @@
-# ARGENT HOMEPAGE: START HERE (v2)
+# ARGENT HOMEPAGE: START HERE
+
+## Where things stand (end of session, 2026-12-20 ~02:30)
+- **LIVE on Vercel**: Louie connected the GitHub repo to Vercel and it works. Ask Louie for the Vercel URL if
+  you need it (not recorded here). Pushing to `main` redeploys automatically.
+- **Repo**: https://github.com/louie-stack/Argent (branch `main`). `vercel.json` at the root publishes `v2/`.
+- **Local**: `~/Desktop/Argent`. Run `python -m http.server 5191 --bind 127.0.0.1` inside `v2/`, then open
+  http://127.0.0.1:5191/ (Ctrl+Shift+R to skip cache).
+- **Single-file copy**: `~/Desktop/Argent Homepage v2.html` (6 MB, opens by double-click). Rebuild with
+  `python tools/bundle2.py` after any change.
+- **Rating history**: v1 2/10 -> v2 7/10 ("the base") -> 7.5 -> "much better" -> round 5 "really like it" ->
+  round 7 (this session). He has not given a number for round 7 yet; his last notes were all small and are all done.
+
+## Round 7 summary (what changed this session)
+1. Every section graphic is now pre-rendered in Blender from one kit (`gen/kit/`), as one premium set: satin white
+   ceramic + brushed/proof silver + deep azure lacquer + clear glass. Embedded as looping mp4s (`v2/media/`).
+   - 01 Why Argent: Litecoin stack with real milled ridges + standing coin (soft glint, no turn); LitVM 3D mark
+     (blue piece slides out and clicks home); Argent official mark in silver with the azure swoosh laid over it (floats).
+   - 04 Engine: live canvas drawing Blender sprites (white plinth with azure groove, ridged ARG coins).
+   - 06 veARG: white ceramic time-lock dial holding the silver coin; 6 keys light one month at a time; fee comets.
+   - 07 Machine: glass vault on a ceramic base, glass pipe of azure beads, coins drop onto a stack that only grows.
+   - 08 Native: white hub; out = 3 glass pipes growing out of moulded sockets, silver beads leaving;
+     in = closed glass ring of azure beads circling the hub (spokes removed: Louie disliked visible tube ends).
+2. Official Argent logo: Louie saved it from their X (`~/Desktop/argent dex logo.jpg`, copy in `gen/logo/src.jpg`).
+   Rebuilt as clean vector in `gen/logo/build.py` -> `v2/img/mark.svg` (nav, footer, loader, favicon) and
+   `gen/logo/mark_x.json` (coin face + 3D icon).
+3. Coin front (`gen/obverse.py`) is struck like the reverse: legend "ARGENT · LIQUIDITY HUB" / "NATIVE DEX · LITVM",
+   beaded border, stars, soft sunburst, raised rim; the A is optically centred (lifted).
+4. Hero coins are solid: hard contact + damped bounce, they never pass through each other (`v2/js/coins.js`).
+5. Trust cards (09): refined inline SVG line icons (pool curve, padlock, document + check seal, shield + block),
+   same line language as the pool diagram. $569M+ is white.
+6. Copy he chose: hero "Liquidity Hub, Native DEX." (title nudged down 6px); Why Argent "Fifteen years of Litecoin.
+   Now with a market of its own."; Argent card "Liquidity built for LitVM, deepening as the chain grows."
+7. Spacing: less space under the hero and under the FAQ. Heading line masks no longer clip descenders.
+
+## Next (suggested, nothing outstanding from Louie)
+- Regenerate `v2/img/og.jpg` (social share image) with the new logo (`tools/og.js` was the old generator).
+- Ask Apex Labs for a vector logo file to replace our rebuild (UNCONFIRMED below).
+- Possible polish: veARG fee comets could be richer; the Machine could sit a little larger; engine coin stacks read
+  a bit dark grey; phone sizes of the native cards are small.
+- Wait for Louie's review of round 7 and his number before planning anything bigger.
+
+## How Louie works on this project (follow these)
+- Premium bar is Lusion; he hates anything that looks drawn/cheap/AI. One uniform style: white/silver + azure.
+- He looks closely: misaligned/floating joints, visible tube ends, mirrored logos, clipped text, uneven icon
+  positions, video loop jolts all get noticed. Check every change as screenshots (1440 and 390) before reporting.
+- Small copy/layout notes: just do them, then confirm with one line.
+- Discuss bigger ideas, but when he says work unattended, keep going without stopping or asking.
+- No em dashes in copy. No npm installs (Secure npm policy). Brave only for automation.
+- Repo: commit and push to `main` when he asks to upload/save; Vercel then redeploys.
+
+## Asset pipeline cheat-sheet
+- Blender: `~/tools/blender-5.2.3-windows-x64/blender.exe` (Cycles CUDA, OptiX fails; OIDN; AgX Punchy).
+  Each scene script has its usage line at the top. Examples (from `gen/kit/`):
+  `blender -b -P chain.py -- ltc <outdir> 96 anim 40` ; `blender -b -P native.py -- out <outdir> 120 anim 36 1000 516`
+  then `bash encode.sh <outdir> <section hex> ~/Desktop/Argent/v2/media/<name> 24 20`.
+  Section colours: light #eef0f3 (chain, native out), white #ffffff (native in), dark #0b0d10 (veARG, Machine).
+- `run3.sh` re-renders everything in sequence (~40 min when the GPU is cool, up to ~2.5 h when it throttles).
+  Never encode a partially rendered folder: that caused the loop "jolt" once.
+- Engine sprites: `engine_sprites.py` -> `gen/out/eng/*.png` -> convert to `v2/img/eng/*.webp` (see run3.sh).
+- Coin maps: `python gen/obverse.py 2048` writes `coin_n.png`/`coin_r.png` (three.js, mirrored) and
+  `coin_n_bl.png` (Blender). The page loads 1536 WebP copies: re-make them after regenerating
+  (snippet: resize to 1536, save `v2/img/coin_*.webp` quality 92).
+- QA: `MSYS_NO_PATHCONV=1 node tools/shotat.js <url> <out.png> <selector> [offset] [w h]` (playwright-core
+  from ~/litvm-mobile-qa, headless Brave).
+
+## Dependencies
+No third-party dependencies were added, removed or updated. Vendor files in `v2/vendor/` were copied from
+already-installed packages (three.js r185 incl. SVGLoader/RoundedBoxGeometry examples, GSAP, Lenis); licences alongside.
+
+## Not in the repo (local only, deliberately)
+`research/` (their deck, call notes, reference captures: private), `WORKLOG.md` (hours), `qa/` screenshots,
+`gen/out/` render frames, `site/` (rejected v1). See `.gitignore`.
+
+---
+# HISTORY (older rounds, kept for context)
 
 ## Status (2026-12-19)
 - v1 (`site/`, moonlit sea + Blender A, serif) was rated 2/10 by Louie: it looked like Midas, used their deck imagery
