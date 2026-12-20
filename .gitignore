@@ -1,0 +1,20 @@
+# local working files (renders, screenshots, references, private notes)
+research/
+qa/
+site/
+server.log
+WORKLOG.md
+HANDOFF-v1.md
+gen/out/
+gen/coin/
+gen/old_*/
+gen/*.png
+gen/*.npy
+gen/*.bak*
+gen/coins_r7pre.bak.js
+gen/logo/*_prev.png
+gen/logo/zoom.png
+*.blend1
+__pycache__/
+gen/*.log
+gen/*.jpg
