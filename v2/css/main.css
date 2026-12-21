@@ -4,17 +4,17 @@
 @font-face{font-family:'General Sans';src:url(../fonts/general-sans-w600.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2) format('woff2');font-weight:100 900;font-display:swap}
 
-:root{
-  /* theme tokens: flipped by html[data-theme=dark] at the end of this file. --argent / --sable stay fixed */
-  --bg:#eef0f3; --ink:#0b0d10; --well:#0b0d10; --well-2:#1e2229; --chapter:#0b0d10; --btn:#0b0d10; --on-btn:#eef0f3;
-  --azure-ink:#3a5cff; --hover:rgba(11,13,16,.06); --edge:rgba(11,13,16,.18); --lift:rgba(11,13,16,.25);
-  --a1:#0b0d10; --a2:#2a2f37; --a3:#4a515c; --a4:#3a5cff; --a5:#7b93ff; --a6:#a9b8ff; --a7:#9aa1ac; --a8:#bcc2ca; --a9:#d6dade; --on-a:#eef0f3;
-  --argent:#eef0f3; --argent-2:#e4e7ec; --paper:#f7f8fa; --white:#fff;
+:root{color-scheme:dark;
+  /* one theme: slate. (The light version is in git, commit 766c6cc.) */
+  --bg:#1d2025; --ink:#e9ecf0; --well:#121417; --well-2:#1f2328; --chapter:#121417; --btn:#e9ecf0; --on-btn:#16181c;
+  --azure-ink:#8fa3ff; --hover:rgba(233,236,240,.08); --edge:rgba(233,236,240,.2); --lift:rgba(0,0,0,.6);
+  --a1:#e9ecf0; --a2:#b4bac4; --a3:#8a929f; --a4:#3a5cff; --a5:#7b93ff; --a6:#a9b8ff; --a7:#666e7a; --a8:#525963; --a9:#424851; --on-a:#16181c;
+  --argent:#eef0f3; --argent-2:#e4e7ec; --paper:#24282e; --white:#292e35;
   --sable:#0b0d10; --sable-2:#15181d; --sable-3:#1e2229;
-  --ink-2:#4b5361; --ink-3:#8b93a1;
+  --ink-2:#aab1bc; --ink-3:#8a929f;
   --inv-2:rgba(238,240,243,.64); --inv-3:rgba(238,240,243,.38);
   --azure:#3a5cff;
-  --line:rgba(11,13,16,.1); --line-inv:rgba(238,240,243,.12);
+  --line:rgba(233,236,240,.1); --line-inv:rgba(238,240,243,.12);
   --pad:clamp(18px,2.2vw,32px);
   --r:clamp(14px,1.4vw,22px);
   --ease:cubic-bezier(.2,.7,.15,1);
@@ -589,10 +589,6 @@ video.machine__cv{aspect-ratio:1;max-width:520px;height:auto;object-fit:contain;
 .deep__in a:hover{background:var(--hover)}
 .supply .story__track{margin-top:0;margin-bottom:clamp(50px,6vw,90px)}
 .supply{padding-top:0}
-.theme{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:background .25s}
-.theme:hover{background:var(--hover)}
-.theme svg{width:20px;height:20px;transition:transform .6s var(--ease)}
-.theme__o{fill:none;stroke:currentColor;stroke-width:1.5}.theme__h{fill:currentColor}
 :where(a,button,summary,input):focus-visible{outline:2px solid var(--azure-ink);outline-offset:3px}
 @media (max-width:1120px){.nav__net{display:none}.pe--pool{grid-template-columns:1fr}.pool__txt .pe__p{margin-top:0}}
 @media (max-width:900px){.ltc__grid,.deep__in{grid-template-columns:1fr}}
@@ -608,13 +604,6 @@ video.machine__cv{aspect-ratio:1;max-width:520px;height:auto;object-fit:contain;
 }
 
 /* ---- dark theme: slate and charcoal ---- */
-html[data-theme=dark]{
-  color-scheme:dark;
-  --bg:#1d2025; --paper:#24282e; --white:#292e35; --ink:#e9ecf0; --ink-2:#aab1bc; --ink-3:#8a929f;
-  --well:#121417; --well-2:#1f2328; --chapter:#121417; --btn:#e9ecf0; --on-btn:#16181c;
-  --azure-ink:#8fa3ff; --line:rgba(233,236,240,.1); --hover:rgba(233,236,240,.08); --edge:rgba(233,236,240,.2); --lift:rgba(0,0,0,.6);
-  --a1:#e9ecf0; --a2:#b4bac4; --a3:#8a929f; --a4:#3a5cff; --a5:#7b93ff; --a6:#a9b8ff; --a7:#666e7a; --a8:#525963; --a9:#424851; --on-a:#16181c;
-}
 [data-theme=dark] .nav__brand img,[data-theme=dark] .foot__brand img,[data-theme=dark] .loader img{filter:invert(1)}
 [data-theme=dark] .nav__links{background:rgba(41,46,53,.7)}
 [data-theme=dark] .nav::before{background:linear-gradient(180deg,rgba(62,69,80,.55),rgba(36,40,47,.5));border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 34px -12px rgba(0,0,0,.55)}
@@ -627,5 +616,57 @@ html[data-theme=dark]{
 [data-theme=dark] .bc--big{background:linear-gradient(155deg,#4c68f5 0%,#3350dc 38%,#1a2873 100%)}
 [data-theme=dark] .end__band{background:radial-gradient(120% 90% at 50% 0%,#4a66ee 0%,#304bd0 35%,#18226b 75%,#111636 100%)}
 [data-theme=dark] .ratio__mid::before{background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))}
-[data-theme=dark] .theme svg{transform:rotate(180deg)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+
+/* ---- round 9: the slate moves. Each section owns a backdrop whose top tone equals the one above it, so there are no seams ----
+   Videos are baked on flat colours, so the backdrop must stay #1d2025 behind .chain and #121417 behind the veARG dial and the Machine. */
+.try,.ltc,.story,.do,.trust,.deep,.engine,.native,.faq{position:relative}
+.bd{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(var(--t),var(--m,var(--b)) var(--at,50%),var(--b))}
+.bd::after{content:'';position:absolute;inset:0;background:url(../img/bg/grain.png) 0 0/192px 192px}
+.hero .bd{--t:#1f232a;--m:#262c35;--at:60%;--b:#2f3742}
+.try .bd{--t:#2f3742;--m:#282f39;--at:55%;--b:#20252c}
+.ltc .bd{--t:#20252c;--b:#1d2025}
+.story .bd{background:linear-gradient(#1d2025 calc(100% - 100px),#20242b)}
+.do .bd{--t:#20242b;--m:#2b323c;--b:#2d3540}
+.trust .bd{--t:#2d3540;--m:#282f39;--b:#242a33}
+.deep .bd{--t:#242a33;--b:#21262e}
+.engine .bd{--t:#21262e;--m:#1c2026;--at:55%;--b:#15181c}
+.earn{background:linear-gradient(#15181c,#121417 150px,#121417 calc(100% - 110px),#15181c)}
+.native .bd{--t:#15181c;--m:#20252d;--at:45%;--b:#262c35}
+.supply .bd{--t:#262c35;--m:#292f38;--at:35%;--b:#1f242c}
+.faq .bd{--t:#1f242c;--m:#1d2433;--at:55%;--b:#1a2446}
+/* the space above the blue band belongs to the FAQ backdrop */
+.end{margin-top:0}.faq{padding-bottom:clamp(170px,17vw,260px)}
+.foot{background:linear-gradient(#20252c,#171a1f)}
+/* light: wide and soft, mostly silver */
+.lt{position:absolute;border-radius:50%;background:radial-gradient(closest-side,var(--c,rgba(196,210,236,.13)),rgba(196,210,236,.045) 52%,transparent);will-change:transform}
+.try .lt{width:1300px;height:1000px;left:22%;top:12%}
+.do .lt{width:1500px;height:900px;right:-22%;top:-6%;--c:rgba(196,210,236,.1)}
+.engine .lt{width:1200px;height:1100px;right:-12%;top:4%}
+.supply .lt{width:1150px;height:1000px;left:calc(50% - 575px);top:14%;--c:rgba(214,224,242,.17)}
+.faq .lt{width:1700px;height:900px;left:calc(50% - 850px);bottom:-520px;background:radial-gradient(closest-side,rgba(74,104,246,.42),rgba(58,92,255,.13) 55%,transparent)}
+/* engraving: lines from the back of the ARG coin (gen/engrave.py) */
+.eng{position:absolute;will-change:transform;background:center/100% 100% no-repeat}
+.engw{position:absolute;inset:0 0 auto;height:clamp(290px,24vw,400px);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 55%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 55%,transparent)}
+.ltc .lt{width:1100px;height:800px;left:-24%;top:-8%;--c:rgba(196,210,236,.1)}
+.eng--rim{width:1080px;height:1080px;right:-640px;top:-400px;opacity:.15;background-image:url(../img/bg/rim.svg)}
+.eng--rays{width:1240px;height:1240px;right:-520px;top:-560px;opacity:.1;background-image:url(../img/bg/rays.svg)}
+.eng--waves{left:-2%;right:-2%;bottom:-70px;height:440px;opacity:.16;background:url(../img/bg/waves.svg) center bottom/1600px 440px repeat-x}
+/* light and lines dissolve before a section ends, so nothing is cut off at a join */
+.bd{isolation:isolate}
+.bd::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(var(--t),transparent var(--in,18%),transparent var(--out,76%),var(--b))}
+.hero .bd::before,.story .bd::before{content:none}
+.trust .bd{--in:12%;--out:30%}.engine .bd{--out:60%}
+.faq .bd::before{background:linear-gradient(var(--t),transparent 30%)}
+.bd::after{z-index:2}
+/* cards are lifted glass over the moving slate, not a second flat grey */
+.card,.viz,.pe,.bc:not(.bc--big){background:linear-gradient(180deg,rgba(226,234,250,.075),rgba(226,234,250,.035))}
+.nv__card:not(.nv__card--a){background:#1d2025}
+.curve__a{fill:#2b313a}.ti__fill{fill:#2b313a}
+@media (max-width:900px){
+  .lt{max-width:190vw;max-height:190vw}
+  .try .lt{left:-40%}.supply .lt{left:-45vw}.faq .lt{left:-45vw;bottom:-90vw}
+  .engw{display:none}.ltc .lt{left:-50%}
+  .eng--rays{width:720px;height:720px;right:-400px;top:-330px}
+  .ratio__mid{margin-bottom:44px}
+  .eng--waves{height:260px;background-size:1040px 286px}
+}

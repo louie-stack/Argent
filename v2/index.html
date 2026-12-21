@@ -1,16 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" class="is-loading">
+<html lang="en" class="is-loading" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Argent · LitVM's native DEX</title>
 <meta name="description" content="Your first swap starts here. Try a practice swap with no wallet and no real Litecoin. Argent is LitVM's native DEX, built for the LTC community.">
-<meta name="theme-color" content="#eef0f3">
+<meta name="theme-color" content="#20252c">
 <meta property="og:title" content="Argent · Your first swap starts here">
 <meta property="og:description" content="LitVM's native DEX, built for the LTC community. Try a practice swap: no wallet, no real Litecoin.">
 <meta property="og:image" content="img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script>(function(d){var t=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];try{t=t||localStorage.getItem('argent-theme')}catch(e){}d.dataset.theme=t==='dark'?'dark':'light'})(document.documentElement)</script>
 <link rel="icon" href="img/mark.svg">
 <link rel="preload" href="fonts/general-sans-w500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/main.css">
@@ -27,7 +26,6 @@
   <div class="nav__end">
     <span class="nav__net"><i></i>LitVM testnet</span>
     <a class="pill pill--ink" href="https://testnetargentdex.com/">Open testnet app <b class="pill__dot"></b></a>
-    <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="theme__o" cx="10" cy="10" r="7.25"/><path class="theme__h" d="M10 2.75a7.25 7.25 0 0 1 0 14.5z"/></svg></button>
     <button class="nav__menu" id="menuBtn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
   </div>
 </header>
@@ -42,6 +40,7 @@
 
   <!-- HERO -->
   <section class="hero">
+    <div class="bd" aria-hidden="true"></div>
     <div class="hero__frame">
       <canvas id="coins" aria-label="A sheet of silver ARG coins. Move your cursor through it."></canvas>
       <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="mono">Scroll to explore</span></div>
@@ -61,6 +60,7 @@
 
   <!-- PRACTICE SWAP -->
   <section class="try wrap" id="try">
+    <div class="bd" aria-hidden="true"><i class="lt" data-drift="14"></i></div>
     <div class="sec-head">
       <p class="label mono"><span>01</span>Practice swap</p>
       <h2 class="h2">This is a swap.<br>Have a go.</h2>
@@ -112,6 +112,7 @@
 
   <!-- FOR LTC HOLDERS -->
   <section class="ltc wrap" id="ltc">
+    <div class="bd" aria-hidden="true"><i class="lt" data-drift="12"></i></div>
     <div class="ltc__grid">
       <div class="ltc__q">
         <p class="label mono"><span>02</span>For Litecoin holders</p>
@@ -128,6 +129,7 @@
 
   <!-- WHY ARGENT -->
   <section class="story wrap" id="story">
+    <div class="bd" aria-hidden="true"><span class="engw"><i class="eng eng--rim" data-turn="16"></i></span></div>
     <div class="story__head">
       <p class="label mono"><span>03</span>Why Argent</p>
       <h2 class="h2">Fifteen years of Litecoin.<br>Now with a market of its own.</h2>
@@ -141,6 +143,7 @@
 
   <!-- PRODUCT -->
   <section class="do wrap" id="do">
+    <div class="bd" aria-hidden="true"><i class="lt" data-drift="12"></i></div>
     <div class="sec-head">
       <p class="label mono"><span>04</span>The app</p>
       <h2 class="h2">One exchange.<br>Three ways in.</h2>
@@ -184,6 +187,7 @@
 
   <!-- TRUST -->
   <section class="trust wrap" id="trust">
+    <div class="bd" aria-hidden="true"><i class="eng eng--rays" data-turn="-12"></i></div>
     <div class="sec-head">
       <p class="label mono"><span>05</span>The team</p>
       <h2 class="h2">Built by people<br>who have done it before.</h2>
@@ -200,6 +204,7 @@
 
   <!-- THE DETAIL: everything below is for people who want it -->
   <section class="deep wrap" id="detail">
+    <div class="bd" aria-hidden="true"></div>
     <div class="deep__in">
       <h2 class="h3">Want the detail?</h2>
       <p>How rewards, locking and the ARG supply work.</p>
@@ -209,6 +214,7 @@
 
   <!-- ENGINE -->
   <section class="engine wrap" id="engine">
+    <div class="bd" aria-hidden="true"><i class="lt" data-drift="16"></i></div>
     <div class="engine__grid">
       <div class="engine__copy">
         <p class="label mono"><span>06</span>The engine</p>
@@ -264,6 +270,7 @@
 
   <!-- NATIVE -->
   <section class="native wrap" id="native">
+    <div class="bd" aria-hidden="true"></div>
     <div class="sec-head">
       <p class="label mono"><span>09</span>Built for LitVM</p>
       <h2 class="h2">Native, not<br>passing through.</h2>
@@ -277,6 +284,7 @@
 
   <!-- SUPPLY -->
   <section class="supply wrap" id="supply">
+    <div class="bd" aria-hidden="true"><i class="lt" data-drift="10"></i></div>
     <div class="story__track" data-coin="roll" aria-hidden="true"><i class="story__ground"></i><span class="mono">01 ARG</span><span class="mono">× 84,000,000,000</span></div>
     <div class="supply__head">
       <p class="label mono"><span>10</span>The token</p>
@@ -311,6 +319,7 @@
 
   <!-- FAQ -->
   <section class="faq wrap" id="faq">
+    <div class="bd" aria-hidden="true"><i class="lt" data-drift="10"></i><i class="eng eng--waves" data-drift="-14"></i></div>
     <div class="faq__grid">
       <div><p class="label mono"><span>11</span>Questions</p><h2 class="h2">New to all this?</h2><p class="p">If you have only ever used a centralised exchange, start here.</p></div>
       <div class="faq__list">

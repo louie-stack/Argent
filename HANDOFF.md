@@ -1,22 +1,25 @@
 # ARGENT HOMEPAGE: START HERE
 
-## Where we left off (2026-12-21)
-- **Round 8 is built and committed on the local branch `round-8`. It is NOT pushed and NOT live.** The live Vercel site
-  (branch `main`) still shows round 7.
-- Louie's first reaction: "looks really nice, will review properly later". **Next step: wait for his review notes.**
-- **To go live (only when he says so):** `git checkout main`, `git merge round-8`, `git push origin main`.
-  Vercel redeploys by itself. Light theme is the default.
-- **To view:** double-click `~/Desktop/Argent Homepage v2.html` (8 MB, matches the branch), or run
-  `node tools/serve.js 5191` in the project folder and open http://127.0.0.1:5191/ (add `?theme=dark` for dark).
-  Python's http.server drops parallel requests on this page, so use serve.js. Port 5192 is the Lithium Lend preview.
+## Where we left off (2026-12-21, round 9)
+- **DARK ONLY from now on (Louie's decision).** It suits Argent's taste better (their app is dark). The toggle and light theme are
+  removed; the light version is in git at 766c6cc. Do NOT take design cues from their current app: we are going to redesign it.
+- **Round 9 is committed on the local branch `round-9` (on top of round 8). NOT pushed, NOT live.** The live site still shows round 7 (light).
+- Louie will share it with Argent after all the updates are done. **Next step: his notes on round 9.**
+- **To go live (only when he says so):** `git checkout main`, `git merge round-9`, `git push origin main`.
+- **To view:** double-click `~/Desktop/Argent Homepage v2.html`, or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
+
+## Round 9: the slate moves
+- Each section has a `.bd` backdrop (end of main.css). `--t` / `--m` / `--b` are its top / middle / bottom tones, and each top equals the
+  previous section's bottom. After changing any, run `node tools/seams.js <url> [w h]`: steps should stay about 1 or less.
+- Videos are baked on flat colours, so keep #1d2025 behind `.chain` and #121417 behind the veARG dial and the Machine.
+- `.lt` = soft light, `.eng` = engraved lines from the coin (`gen/engrave.py`): rim in Why Argent (desktop only), rays in Team, waves in FAQ.
+  They drift or turn slightly on scroll. Keep lines out of body copy. Grain is dither only; at 3x strength it read as fabric.
+- Phone fix: "x 1,000" no longer overlaps "ARG supply". Share image is now dark. Phone pass done.
 
 ## Open points
 - UNCONFIRMED: the "Mainnet, later" row in the LTC section (bringing LTC to LitVM as zkLTC is the LitVM docs' intended
   design, not live). Argent/LitVM should confirm the wording.
 - Ask Apex Labs for a vector logo file to replace our rebuild (UNCONFIRMED below).
-- Not looked at yet: light theme on phone, apart from the practice swap. Dark phone sections were viewed before the last
-  small phone tweaks (curve text size, headline break, hero gap); after them only the swap test ran at phone width
-  (no overflow, no errors). Do a quick phone pass in both themes before going live.
 
 ## Round 8 (2026-12-21): newcomer order + dark theme
 Team feedback: page explained tokenomics before showing what a swap is. Now:

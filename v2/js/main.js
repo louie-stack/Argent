@@ -4,21 +4,9 @@
   const hasGsap = window.gsap && window.ScrollTrigger;
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
 
-  // theme: light by default, remembered per visitor; ?theme=dark in the link opens it dark
-  const root = document.documentElement, vids = $$('video[data-media]');
+  // section videos (the _dark set is baked on the slate tones; the plain set belongs to the retired light theme)
   const asset = p => (window.__media || {})[p] || p; // the single-file copy embeds its media
-  const setTheme = t => {
-    root.dataset.theme = t; const dark = t === 'dark';
-    vids.forEach(v => { const n = 'media/' + v.dataset.media + (dark ? '_dark' : ''), at = v.currentTime; v.poster = asset(n + '.jpg'); v.src = asset(n + '.mp4'); if (at) v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true }); v.play().catch(() => {}); });
-    $('meta[name=theme-color]').content = dark ? '#1d2025' : '#eef0f3';
-    $('#themeBtn').setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
-    dispatchEvent(new CustomEvent('argent:theme', { detail: t }));
-  };
-  setTheme(root.dataset.theme || 'light');
-  $('#themeBtn').addEventListener('click', () => {
-    const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('argent-theme', t); } catch (e) {}
-    document.startViewTransition && !reduce ? document.startViewTransition(() => setTheme(t)) : setTheme(t);
-  });
+  $$('video[data-media]').forEach(v => { const n = `media/${v.dataset.media}_dark`; v.poster = asset(n + '.jpg'); v.src = asset(n + '.mp4'); v.play().catch(() => {}); });
 
   // smooth scroll
   let lenis = null;
@@ -104,6 +92,11 @@
       return () => { tr.kill(); window.__engineP = undefined; };
     });
   }
+  // backdrop: light drifts and the engraved coin turns a little as you pass
+  if (hasGsap && !reduce) $$('.bd [data-drift], .bd [data-turn]').forEach(el => {
+    const d = +el.dataset.drift || 0, t = +el.dataset.turn || 0;
+    gsap.fromTo(el, { yPercent: -d, rotation: -t }, { yPercent: d, rotation: t, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
   // earn: the halftone grain is lit where the cursor is
   const earn = $('.earn');
   if (earn) earn.addEventListener('pointermove', e => { const r = earn.getBoundingClientRect(); earn.style.setProperty('--mx', (e.clientX - r.left) + 'px'); earn.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
