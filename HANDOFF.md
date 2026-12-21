@@ -3,9 +3,8 @@
 ## Where we left off (2026-12-21, round 9)
 - **DARK ONLY from now on (Louie's decision).** It suits Argent's taste better (their app is dark). The toggle and light theme are
   removed; the light version is in git at 766c6cc. Do NOT take design cues from their current app: we are going to redesign it.
-- **Round 9 is committed on the local branch `round-9` (on top of round 8). NOT pushed, NOT live.** The live site still shows round 7 (light).
-- Louie will share it with Argent after all the updates are done. **Next step: his notes on round 9.**
-- **To go live (only when he says so):** `git checkout main`, `git merge round-9`, `git push origin main`.
+- **Round 9 is LIVE** (merged to `main` and pushed 2026-12-21, Louie: "yeah its nice"). Site: https://argent-chi.vercel.app
+- Next step: Louie's further updates; he shares it with Argent after those. Push `main` only when he asks.
 - **To view:** double-click `~/Desktop/Argent Homepage v2.html`, or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
 
 ## Round 9: the slate moves
