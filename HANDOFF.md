@@ -1,11 +1,23 @@
 # ARGENT HOMEPAGE: START HERE
 
-## Where we left off (2026-12-21, round 9)
-- **DARK ONLY from now on (Louie's decision).** It suits Argent's taste better (their app is dark). The toggle and light theme are
-  removed; the light version is in git at 766c6cc. Do NOT take design cues from their current app: we are going to redesign it.
-- **Round 9 is LIVE** (merged to `main` and pushed 2026-12-21, Louie: "yeah its nice"). Site: https://argent-chi.vercel.app
-- Next step: Louie's further updates; he shares it with Argent after those. Push `main` only when he asks.
-- **To view:** double-click `~/Desktop/Argent Homepage v2.html`, or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
+## Where we left off (2026-12-21, end of day)
+- **Round 9 is LIVE and SENT FOR REVIEW by Louie on 2026-12-21**: https://argent-chi.vercel.app (branch `main`).
+  **Next step: wait for the review feedback Louie passes on.** Discuss notes first, then build.
+- **Dark only (Louie's decision).** Toggle and light theme removed; the light version is in git at 766c6cc.
+  Do NOT take design cues from Argent's current app: we are going to redesign it.
+- Last copy change: practice swap title is now "See how a swap works." ("This is a swap. Have a go." did not read well.)
+  Alternatives offered: "Try a swap. Risk nothing." / "Swap first. Connect later." / "Practice makes sense."
+- The review message drafted for Louie asked for: overall thoughts and accuracy, a check of the "Mainnet, later" line, and their vector logo.
+- **To view locally:** double-click `~/Desktop/Argent Homepage v2.html` (matches live), or `node tools/serve.js 5191` and open
+  http://127.0.0.1:5191/. Use serve.js, not Python's http.server (it drops parallel requests). Port 5192 is Lithium Lend.
+- **To ship a change (only when he says push):** edit in `v2/`, check at 1440 and 390, `python tools/bundle2.py`, commit,
+  `git push origin main`. Vercel redeploys in under a minute.
+- The GitHub repo is publicly readable (seen 2026-12-21), including this file. Flagged to Louie; keep private client info out of it.
+
+## Open points
+- UNCONFIRMED: the "Mainnet, later" row (LTC comes to LitVM as zkLTC is the docs' intended design, not live). Asked in the review message.
+- Vector logo from Apex Labs to replace our rebuild. Asked in the review message.
+- Other unconfirmed items: see "REAL vs UNCONFIRMED" below ($569M+ is per Apex Labs, X handle, MMXXVI on the coin).
 
 ## Round 9: the slate moves
 - Each section has a `.bd` backdrop (end of main.css). `--t` / `--m` / `--b` are its top / middle / bottom tones, and each top equals the
@@ -15,11 +27,6 @@
   They drift or turn slightly on scroll. Keep lines out of body copy. Grain is dither only; at 3x strength it read as fabric.
 - Phone fix: "x 1,000" no longer overlaps "ARG supply". Share image is now dark. Phone pass done.
 
-## Open points
-- UNCONFIRMED: the "Mainnet, later" row in the LTC section (bringing LTC to LitVM as zkLTC is the LitVM docs' intended
-  design, not live). Argent/LitVM should confirm the wording.
-- Ask Apex Labs for a vector logo file to replace our rebuild (UNCONFIRMED below).
-
 ## Round 8 (2026-12-21): newcomer order + dark theme
 Team feedback: page explained tokenomics before showing what a swap is. Now:
 - Order: hero -> 01 practice swap -> 02 "Do I need to move my LTC?" -> 03 Why Argent chain -> 04 app -> 05 team ->
@@ -28,20 +35,19 @@ Team feedback: page explained tokenomics before showing what a swap is. Now:
   second "Open testnet app" (all "Launch app" buttons renamed to match) / no-wallet note.
 - Practice swap keeps state (wallet + pool balances, price moves, Start over). Same maths as before.
 - Past tense for the ARG mint ("were minted at genesis") was flagged as fine by the client: leave it. Docs agree.
-- Dark theme: tokens in `:root` + `html[data-theme=dark]` at the end of main.css. Light is the default; nav button toggles,
-  remembered in localStorage, `?theme=dark` opens it dark. Dark videos `media/*_dark.mp4` are the same Blender frames
-  composited on #1d2025 (page) / #292e35 (native_in) / #121417 (veARG, Machine). If a scene is re-rendered, encode BOTH.
+- Dark videos `media/*_dark.mp4` are the same Blender frames
+  composited on #1d2025 (page) / #292e35 (native_in) / #121417 (veARG, Machine). The page only loads the `_dark` set now.
   Changing those three hex values in CSS means re-encoding.
 - Share image `v2/img/og.jpg` regenerated with the new logo coins (`tools/og.js`).
-- QA: `node tools/serve.js 5291` then `tools/r8.js` (sections), `tools/flow8.js` (swap + toggle), `tools/bundlecheck.js`.
+- QA (server on 5191): `tools/flow8.js` (swap, both sizes), `tools/bundlecheck.js` (single file), `tools/seams.js` (section joins),
+  `tools/v2shots.js` + `tools/contact.py` (whole page as contact sheets), `tools/shotat.js` (one section).
 
 ## Repo, deploy and rating history
-- **LIVE on Vercel**: Louie connected the GitHub repo to Vercel and it works. Ask Louie for the Vercel URL if
-  you need it (not recorded here). Pushing to `main` redeploys automatically.
+- **LIVE on Vercel**: Louie connected the GitHub repo to Vercel and it works. URL: https://argent-chi.vercel.app. Pushing to `main` redeploys automatically.
 - **Repo**: https://github.com/louie-stack/Argent (branch `main`). `vercel.json` at the root publishes `v2/`.
 - **Single-file copy**: rebuild `~/Desktop/Argent Homepage v2.html` with `python tools/bundle2.py` after any change.
 - **Rating history**: v1 2/10 -> v2 7/10 ("the base") -> 7.5 -> "much better" -> round 5 "really like it" ->
-  round 7 -> round 8 "looks really nice" (full review to come, no number yet).
+  round 7 -> round 8 "looks really nice" -> round 9 (dark only) "yeah its nice", live and sent for review.
 
 ## Round 7 summary (2026-12-20; section numbers and hero copy here are the old ones)
 1. Every section graphic is now pre-rendered in Blender from one kit (`gen/kit/`), as one premium set: satin white
