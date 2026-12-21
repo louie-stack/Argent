@@ -12,19 +12,23 @@ export function initCoins(canvas, opts = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   // bright product studio: a pale room with one huge softbox above and two dark flags, so silver still
   // gets crisp banding while the whole scene reads light and airy
-  const studio = new THREE.Scene(); studio.background = new THREE.Color('#b9c0cb');
+  // the dark theme uses the same room with the walls dimmed to slate, so the silver keeps its shape and glows
+  const makeEnv = dark => {
+  const studio = new THREE.Scene(); studio.background = new THREE.Color(dark ? '#4a525f' : '#b9c0cb');
   const box = (w, h, x, y, z, ry, rx, I, col = 0xffffff) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(I), side: THREE.DoubleSide }));
     m.position.set(x, y, z); m.rotation.set(rx, ry, 0); studio.add(m);
   };
-  box(34, 16, 0, 9, 1, 0, Math.PI / 2, 2.6);
-  box(30, 10, 0, 3, -9, 0, 0, 1.15, 0xe9eef6);
+  box(34, 16, 0, 9, 1, 0, Math.PI / 2, dark ? 2.2 : 2.6);
+  box(30, 10, 0, 3, -9, 0, 0, dark ? .45 : 1.15, 0xe9eef6);
   box(9, 18, -9, 0, 2, Math.PI / 2, 0, .03);
   box(7, 16, 9, 0, -1, -Math.PI / 2, 0, .05, 0x1a1f2a);
-  box(16, 4, 0, -1, 9, Math.PI, 0, 1.6);
-  box(24, 8, 0, -8, 0, 0, -Math.PI / 2, .45);
+  box(16, 4, 0, -1, 9, Math.PI, 0, dark ? 1.1 : 1.6);
+  box(24, 8, 0, -8, 0, 0, -Math.PI / 2, dark ? .18 : .45);
   box(3, 3, 6, 6, -8, 0, 0, 2.2, 0x8fa6ff);
-  scene.environment = pmrem.fromScene(studio, 0.02).texture;
+  return pmrem.fromScene(studio, 0.02).texture;
+  };
+  const envs = {};
 
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
   // the medium: far coins sink into a faint blue-black haze
@@ -52,6 +56,7 @@ export function initCoins(canvas, opts = {}) {
   let mesh = null, N = 0;
   const P = [], V = [], Hm = [], Q = [], W = [], tint = [];
   const SILVER = new THREE.Color('#e8ebf0'), SABLE = new THREE.Color('#2a2e36'), AZURE = new THREE.Color('#3f5fff');
+  const SABLES = { light: '#2a2e36', dark: '#454c58' };
   let halfW = 10, halfH = 6, w = 1, h = 1;
   const D = 30; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -83,6 +88,15 @@ export function initCoins(canvas, opts = {}) {
     mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
   }
+
+  function theme() {
+    const k = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', dark = k === 'dark';
+    scene.environment = envs[k] || (envs[k] = makeEnv(dark));
+    scene.fog.color.set(dark ? '#343a44' : '#dfe4ec'); SABLE.set(SABLES[k]);
+    dustFine.material.opacity = dark ? .4 : .9; dustSoft.material.opacity = dark ? .12 : .35;
+    if (mesh) { for (let i = 0; i < N; i++) mesh.setColorAt(i, tint[i]); mesh.instanceColor.needsUpdate = true; }
+  }
+  theme(); addEventListener('argent:theme', theme);
 
   function size() {
     const r = canvas.getBoundingClientRect(); w = r.width; h = r.height;

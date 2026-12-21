@@ -16,6 +16,8 @@ export function initCoin3d(canvas) {
   box(4, 14, -9, 1, 2, Math.PI / 2, 0, 2.4); box(2.4, 12, 9, 0, -1, -Math.PI / 2, 0, 1.8, 0xdfe8ff);
   box(16, 3, 0, -1, 9, Math.PI, 0, 1.2); box(3, 3, 6, 6, -8, 0, 0, 1.2, 0x9fb4ff);
   const envDark = pmrem.fromScene(studio, 0.02).texture;
+  // slate room for the dark theme: same softboxes, walls lifted so the fields read as silver, not black
+  studio.background = new THREE.Color('#4b525e'); const envSlate = pmrem.fromScene(studio, 0.02).texture;
   // bright studio for the light sections: white sweep with a few dark flags so the chrome still has shape
   const bright = new THREE.Scene(); bright.background = new THREE.Color('#8f96a0');
   const flag = (w, h, x, y, z, ry, rx, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); bright.add(m); };
@@ -96,7 +98,7 @@ export function initCoin3d(canvas) {
       else vis = Math.min(vis, (cand[0].f - cand[1].f) * 1.2); // hand over: fade out, fade in
     }
     const appear = ss(vis / .35);
-    scene.environment = o.bright ? envBright : envDark;
+    scene.environment = !o.bright ? envDark : document.documentElement.dataset.theme === 'dark' ? envSlate : envBright;
     coin.position.set(o.x, o.y - (1 - appear) * o.s * .4, 0); coin.scale.setScalar(o.s * (.82 + .18 * appear));
     coin.rotation.set(o.rx + (1 - appear) * .6, o.ry, o.rz);
     renderer.toneMappingExposure = .9 + appear * .15;

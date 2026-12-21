@@ -32,6 +32,10 @@
     ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
     if (alpha < 1) ctx.globalAlpha = 1;
   }
+  // canvas inks follow the theme
+  let C = {};
+  const inks = () => { const g = getComputedStyle(document.documentElement), v = n => g.getPropertyValue(n).trim(); C = { ink: v('--ink'), ink2: v('--ink-2'), ink3: v('--ink-3'), line: v('--line'), azure: v('--azure-ink') }; };
+  inks(); addEventListener('argent:theme', inks);
   const stacks = [[], [], [], [], []];
   let lastT = performance.now();
 
@@ -82,20 +86,20 @@
         for (const c of st) { if (c.out) continue; const resting = c.vy === 0 && Math.abs(c.y - k * step) < .5; sprite(resting ? SPR.coinS : SPR.coinF, cx, by - c.y, rx); if (resting) top = k + 1; k++; }
         for (const c of st) if (c.out) sprite(SPR.coinF, cx, by - c.y, rx, Math.max(0, c.life));
         // measure: a fine azure ring breathes out from the top coin
-        if (phase === 0) { const u = Math.min(1, p / .3); ctx.strokeStyle = `rgba(58,92,255,${(1 - u) * .7})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(cx, by - top * step - ry * .1, rx * (1 + u * .7), ry * (1 + u * .7), 0, 0, 6.2832); ctx.stroke(); }
+        if (phase === 0) { const u = Math.min(1, p / .3); ctx.strokeStyle = C.azure; ctx.globalAlpha = (1 - u) * .7; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(cx, by - top * step - ry * .1, rx * (1 + u * .7), ry * (1 + u * .7), 0, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1; }
       }
       // labels
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#0b0d10'; ctx.font = `500 ${colW < 90 ? 18 : 22}px "General Sans", sans-serif`;
+      ctx.fillStyle = C.ink; ctx.font = `500 ${colW < 90 ? 18 : 22}px "General Sans", sans-serif`;
       ctx.fillText(Math.round(shown[i] * 100) + '%', cx, baseY + ry + 30);
-      ctx.fillStyle = '#4b5361'; ctx.font = `500 ${colW < 90 ? 10.5 : 12}px "General Sans", sans-serif`;
+      ctx.fillStyle = C.ink2; ctx.font = `500 ${colW < 90 ? 10.5 : 12}px "General Sans", sans-serif`;
       ctx.fillText(colW < 90 ? PAIRS[i][0] : PAIRS[i].join(' / '), cx, baseY + ry + 47);
-      ctx.fillStyle = phase === 0 ? '#3a5cff' : '#8b93a1'; ctx.font = `400 10.5px "Geist Mono", monospace`;
+      ctx.fillStyle = phase === 0 ? C.azure : C.ink3; ctx.font = `400 10.5px "Geist Mono", monospace`;
       ctx.fillText('$' + Math.round(fees[i]).toLocaleString('en-US') + (colW < 90 ? '' : ' fees/h'), cx, 16);
     }
     // hour ticks
-    ctx.strokeStyle = 'rgba(11,13,16,.1)'; ctx.beginPath(); ctx.moveTo(padX, 26); ctx.lineTo(W - padX, 26); ctx.stroke();
-    ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(padX, 26); ctx.lineTo(padX + (W - padX * 2) * p, 26); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(padX, 26); ctx.lineTo(W - padX, 26); ctx.stroke();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(padX, 26); ctx.lineTo(padX + (W - padX * 2) * p, 26); ctx.stroke(); ctx.lineWidth = 1;
     requestAnimationFrame(draw);
   }
   (document.fonts ? Promise.all(['500 20px "General Sans"', '400 11px "Geist Mono"'].map(f => document.fonts.load(f))) : Promise.resolve()).then(() => requestAnimationFrame(draw));

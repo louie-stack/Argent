@@ -28,7 +28,9 @@ M = {'argent:three-core': 'vendor/three.core.min.js', 'argent:three': 'vendor/th
 imap = {k: b64(fix(imgs(rd(v))).encode(), '.js') for k, v in M.items()}
 html = html.replace("'./js/coins.js'", "'argent:coins'").replace("'./js/coin3d.js'", "'argent:coin3d'").replace("'./js/scenes.js'", "'argent:scenes'")
 html = html.replace('<script type="module">', '<script type="importmap">' + json.dumps({'imports': imap}) + '</script>\n<script type="module">', 1)
-html = re.sub(r'(src|poster)="(media/[^"]+)"', lambda m: f'{m.group(1)}="{uri(m.group(2))}"', html)
+# themed media (light + _dark) is looked up by main.js through window.__media
+media = {f'media/{f}': uri(f'media/{f}') for f in sorted(os.listdir(os.path.join(ROOT, 'media')))}
+html = html.replace('<body>', '<body>\n<script>window.__media=' + json.dumps(media) + '</script>', 1)
 html = re.sub(r'(src|href|content)="(img/[^"]+)"', lambda m: f'{m.group(1)}="{uri(m.group(2))}"', html)
 open(OUT, 'w', encoding='utf8').write(html)
 print(OUT, round(len(html) / 1e6, 2), 'MB')

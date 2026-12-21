@@ -1,17 +1,47 @@
 # ARGENT HOMEPAGE: START HERE
 
-## Where things stand (end of session, 2026-12-20 ~02:30)
+## Where we left off (2026-12-21)
+- **Round 8 is built and committed on the local branch `round-8`. It is NOT pushed and NOT live.** The live Vercel site
+  (branch `main`) still shows round 7.
+- Louie's first reaction: "looks really nice, will review properly later". **Next step: wait for his review notes.**
+- **To go live (only when he says so):** `git checkout main`, `git merge round-8`, `git push origin main`.
+  Vercel redeploys by itself. Light theme is the default.
+- **To view:** double-click `~/Desktop/Argent Homepage v2.html` (8 MB, matches the branch), or run
+  `node tools/serve.js 5191` in the project folder and open http://127.0.0.1:5191/ (add `?theme=dark` for dark).
+  Python's http.server drops parallel requests on this page, so use serve.js. Port 5192 is the Lithium Lend preview.
+
+## Open points
+- UNCONFIRMED: the "Mainnet, later" row in the LTC section (bringing LTC to LitVM as zkLTC is the LitVM docs' intended
+  design, not live). Argent/LitVM should confirm the wording.
+- Ask Apex Labs for a vector logo file to replace our rebuild (UNCONFIRMED below).
+- Not looked at yet: light theme on phone, apart from the practice swap. Dark phone sections were viewed before the last
+  small phone tweaks (curve text size, headline break, hero gap); after them only the swap test ran at phone width
+  (no overflow, no errors). Do a quick phone pass in both themes before going live.
+
+## Round 8 (2026-12-21): newcomer order + dark theme
+Team feedback: page explained tokenomics before showing what a swap is. Now:
+- Order: hero -> 01 practice swap -> 02 "Do I need to move my LTC?" -> 03 Why Argent chain -> 04 app -> 05 team ->
+  "Want the detail?" strip -> 06 engine -> 07 veARG -> 08 Machine -> 09 native -> 10 token -> 11 FAQ -> end.
+- Hero: "Your first swap starts here." / "Built on LitVM for the LTC community." / main button "Try a practice swap",
+  second "Open testnet app" (all "Launch app" buttons renamed to match) / no-wallet note.
+- Practice swap keeps state (wallet + pool balances, price moves, Start over). Same maths as before.
+- Past tense for the ARG mint ("were minted at genesis") was flagged as fine by the client: leave it. Docs agree.
+- Dark theme: tokens in `:root` + `html[data-theme=dark]` at the end of main.css. Light is the default; nav button toggles,
+  remembered in localStorage, `?theme=dark` opens it dark. Dark videos `media/*_dark.mp4` are the same Blender frames
+  composited on #1d2025 (page) / #292e35 (native_in) / #121417 (veARG, Machine). If a scene is re-rendered, encode BOTH.
+  Changing those three hex values in CSS means re-encoding.
+- Share image `v2/img/og.jpg` regenerated with the new logo coins (`tools/og.js`).
+- QA: `node tools/serve.js 5291` then `tools/r8.js` (sections), `tools/flow8.js` (swap + toggle), `tools/bundlecheck.js`.
+
+## Repo, deploy and rating history
 - **LIVE on Vercel**: Louie connected the GitHub repo to Vercel and it works. Ask Louie for the Vercel URL if
   you need it (not recorded here). Pushing to `main` redeploys automatically.
 - **Repo**: https://github.com/louie-stack/Argent (branch `main`). `vercel.json` at the root publishes `v2/`.
-- **Local**: `~/Desktop/Argent`. Run `python -m http.server 5191 --bind 127.0.0.1` inside `v2/`, then open
-  http://127.0.0.1:5191/ (Ctrl+Shift+R to skip cache).
-- **Single-file copy**: `~/Desktop/Argent Homepage v2.html` (6 MB, opens by double-click). Rebuild with
-  `python tools/bundle2.py` after any change.
+- **Single-file copy**: rebuild `~/Desktop/Argent Homepage v2.html` with `python tools/bundle2.py` after any change.
 - **Rating history**: v1 2/10 -> v2 7/10 ("the base") -> 7.5 -> "much better" -> round 5 "really like it" ->
-  round 7 (this session). He has not given a number for round 7 yet; his last notes were all small and are all done.
+  round 7 -> round 8 "looks really nice" (full review to come, no number yet).
 
-## Round 7 summary (what changed this session)
+## Round 7 summary (2026-12-20; section numbers and hero copy here are the old ones)
 1. Every section graphic is now pre-rendered in Blender from one kit (`gen/kit/`), as one premium set: satin white
    ceramic + brushed/proof silver + deep azure lacquer + clear glass. Embedded as looping mp4s (`v2/media/`).
    - 01 Why Argent: Litecoin stack with real milled ridges + standing coin (soft glint, no turn); LitVM 3D mark
@@ -33,12 +63,9 @@
    Now with a market of its own."; Argent card "Liquidity built for LitVM, deepening as the chain grows."
 7. Spacing: less space under the hero and under the FAQ. Heading line masks no longer clip descenders.
 
-## Next (suggested, nothing outstanding from Louie)
-- Regenerate `v2/img/og.jpg` (social share image) with the new logo (`tools/og.js` was the old generator).
-- Ask Apex Labs for a vector logo file to replace our rebuild (UNCONFIRMED below).
-- Possible polish: veARG fee comets could be richer; the Machine could sit a little larger; engine coin stacks read
-  a bit dark grey; phone sizes of the native cards are small.
-- Wait for Louie's review of round 7 and his number before planning anything bigger.
+## Polish ideas (optional, nothing asked for)
+- veARG fee comets could be richer; the Machine could sit a little larger; engine coin stacks read a bit dark grey;
+  phone sizes of the native cards are small.
 
 ## How Louie works on this project (follow these)
 - Premium bar is Lusion; he hates anything that looks drawn/cheap/AI. One uniform style: white/silver + azure.
@@ -47,7 +74,7 @@
 - Small copy/layout notes: just do them, then confirm with one line.
 - Discuss bigger ideas, but when he says work unattended, keep going without stopping or asking.
 - No em dashes in copy. No npm installs (Secure npm policy). Brave only for automation.
-- Repo: commit and push to `main` when he asks to upload/save; Vercel then redeploys.
+- Repo: pushing `main` publishes the site. Push when he asks to upload or go live; "save" on unreviewed work = local commit.
 
 ## Asset pipeline cheat-sheet
 - Blender: `~/tools/blender-5.2.3-windows-x64/blender.exe` (Cycles CUDA, OptiX fails; OIDN; AgX Punchy).
@@ -55,6 +82,7 @@
   `blender -b -P chain.py -- ltc <outdir> 96 anim 40` ; `blender -b -P native.py -- out <outdir> 120 anim 36 1000 516`
   then `bash encode.sh <outdir> <section hex> ~/Desktop/Argent/v2/media/<name> 24 20`.
   Section colours: light #eef0f3 (chain, native out), white #ffffff (native in), dark #0b0d10 (veARG, Machine).
+  Dark theme versions: #1d2025 (chain, native out), #292e35 (native in), #121417 (veARG, Machine), saved as `<name>_dark`.
 - `run3.sh` re-renders everything in sequence (~40 min when the GPU is cool, up to ~2.5 h when it throttles).
   Never encode a partially rendered folder: that caused the loop "jolt" once.
 - Engine sprites: `engine_sprites.py` -> `gen/out/eng/*.png` -> convert to `v2/img/eng/*.webp` (see run3.sh).

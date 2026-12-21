@@ -1,0 +1,5 @@
+// node serve.js [port] : static server for v2/ that copes with parallel QA browsers and video range requests
+const http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..','v2'),T={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.woff2':'font/woff2'};
+http.createServer((q,s)=>{let f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(R)){s.writeHead(403);return s.end();}if(f.endsWith(path.sep))f+='index.html';
+fs.stat(f,(e,st)=>{if(e||!st.isFile()){s.writeHead(404);return s.end();}const h={'Content-Type':T[path.extname(f)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-cache'},m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');
+if(m){const a=+m[1],b=m[2]?+m[2]:st.size-1;s.writeHead(206,{...h,'Content-Range':`bytes ${a}-${b}/${st.size}`,'Content-Length':b-a+1});fs.createReadStream(f,{start:a,end:b}).pipe(s);}else{s.writeHead(200,{...h,'Content-Length':st.size});fs.createReadStream(f).pipe(s);}});}).listen(+process.argv[2]||5291,'127.0.0.1');
