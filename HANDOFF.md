@@ -1,7 +1,22 @@
 # ARGENT HOMEPAGE: START HERE
 
+## Next session: start with this
+1. **Louie has not given notes on round 10 yet.** Ask for them, discuss first, then build. Do not start new work before that.
+2. Questions he still has to answer:
+   - Does "Set your Litecoin in motion." work as the headline, or should it say "liquidity" outright?
+   - Is $850M+ (DefiLlama) the right team figure? He needs to click that link once; it blocks our automated check.
+   - Is @Argent_DEX the right X account?
+   - Can Argent confirm the zkLTC and LITVM token descriptions?
+   - Does the film narration sound right? It is a synthetic voice and nobody has listened to it yet.
+3. **Unfinished check:** brief scroll pauses. Remaining ones look like the browser preparing effects on a first visit, but that is a guess: the test
+   (same browser profile opened three times, `qa/r10/again.js`) was stopped before it gave a result. Run it with no other render on the GPU.
+   Hiding the engraved rays/waves removed most of the pause near the FAQ, so they are the first thing to lighten if it persists.
+4. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and test the films there.
+- Later idea, not started: a small toolkit for Argent (coin states, style guidelines).
+
 ## Where we left off (2026-12-23, round 10, built unattended)
 - **Round 10 is committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+- Untracked on purpose, on this computer only: `gen/r9/` (backup of the round 9 page), `gen/tok/` (source images for the token coins).
 - Brief: a marketing page, not a manual. Say what Argent is, make it exciting and clear, send people to the app.
 - To view: double-click `~/Desktop/Argent Homepage v2.html`, or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
 
