@@ -6,7 +6,11 @@
 
   // section videos (the _dark set is baked on the slate tones; the plain set belongs to the retired light theme)
   const asset = p => (window.__media || {})[p] || p; // the single-file copy embeds its media
-  $$('video[data-media]').forEach(v => { const n = `media/${v.dataset.media}_dark`; v.poster = asset(n + '.jpg'); v.src = asset(n + '.mp4'); v.play().catch(() => {}); });
+const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => {
+    if (on && !v.src) { const n = `media/${v.dataset.media}_dark`; v.poster = asset(n + '.jpg'); v.src = asset(n + '.mp4'); }
+    if (on && !reduce) v.play().catch(() => {}); else if (v.src) v.pause();
+  }), { rootMargin: '60% 0px' });
+  $$('video[data-media]').forEach(v => vio.observe(v));
 
   // smooth scroll
   let lenis = null;
@@ -17,14 +21,14 @@
     else { const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
   }
   const nav = $('#nav'), sheet = $('#sheet'), menuBtn = $('#menuBtn');
-  const go = (href) => { const el = $(href); if (!el) return; const y = el.getBoundingClientRect().top + scrollY - 70 + (el.matches('.wrap') ? Math.max(0, parseFloat(getComputedStyle(el).paddingTop) - 28) : 0); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); };
+  const go = (href) => { const el = $(href); if (!el) return; const y = el.getBoundingClientRect().top + scrollY - 70 + (el.matches('.wrap') ? Math.max(0, parseFloat(getComputedStyle(el).paddingTop) - 48) : 70); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); };
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const h = a.getAttribute('href'); if (h.length < 2) return; e.preventDefault(); setMenu(false); go(h); }));
   function setMenu(open) { nav.classList.toggle('is-open', open); sheet.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open); sheet.setAttribute('aria-hidden', !open); }
   menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
 
   // nav inverts over the sable chapters
-  const darks = $$('.earn, .end__band');
-  const navTone = () => { const y = 36, over = darks.find(d => { const r = d.getBoundingClientRect(); return r.top < y && r.bottom > y; }); nav.classList.toggle('is-inv', !!over); nav.classList.toggle('is-band', !!over && over.classList.contains('end__band')); };
+  const darks = $$('.end__blue');
+  const navTone = () => { const y = 36, over = darks.find(d => { const r = d.getBoundingClientRect(); return r.top < y && r.bottom > y; }); nav.classList.toggle('is-inv', !!over); nav.classList.toggle('is-band', !!over && over.classList.contains('end__blue')); };
   const navBg = () => nav.classList.toggle('is-scrolled', scrollY > 40);
   addEventListener('scroll', () => { navTone(); navBg(); }, { passive: true }); navTone(); navBg();
 
@@ -45,11 +49,9 @@
   const intro = () => {
     window.__introGo = true;
     if (!(hasGsap && !reduce)) return;
-    gsap.from('.hero__frame', { clipPath: 'inset(14% 10% 14% 10% round 40px)', duration: 1.9, ease: 'expo.out' });
     gsap.from('.hero__title .ch', { yPercent: 115, duration: 1.3, ease: 'expo.out', stagger: .018, delay: .35 });
     gsap.from('.hero__side > *', { y: 24, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .08, delay: .7 });
     gsap.from('.nav > *', { y: -16, opacity: 0, duration: 1, ease: 'expo.out', stagger: .06, delay: .5 });
-    gsap.from('.marks', { opacity: 0, duration: 1.2, delay: 1.4 });
   };
   const finish = () => {
     document.documentElement.classList.remove('is-loading');
@@ -79,105 +81,96 @@
   });
   if (hasGsap && !reduce) {
     $$('.h2, .end__title').forEach(h => gsap.from(h.querySelectorAll('.ln > span'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: h, start: 'top 88%', once: true } }));
-    // hero frame eases back as you leave it, like a lens pulling away
-    // the frame eases back as you leave it, like a lens pulling away
-    gsap.to('.hero__frame', { scale: .94, borderRadius: 34, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.marks span', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '20% top', scrub: true } });
   }
-  if (hasGsap && !reduce) {
-    // engine: pin it and let scroll drive the hour (desktop)
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 901px) and (min-height: 700px)', () => {
-      const tr = ScrollTrigger.create({ trigger: '.engine__grid', start: 'center 53%', end: '+=150%', pin: true, pinSpacing: true, scrub: true, onUpdate: s => { window.__engineP = s.progress; }, onLeave: () => { window.__engineP = 1; }, onLeaveBack: () => { window.__engineP = 0; } });
-      return () => { tr.kill(); window.__engineP = undefined; };
-    });
-  }
+  // the hero copy clears out of the falling coin's way
+  if (hasGsap && !reduce) gsap.fromTo('.hero__row', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: '6% top', end: '34% top', scrub: true } });
   // backdrop: light drifts and the engraved coin turns a little as you pass
   if (hasGsap && !reduce) $$('.bd [data-drift], .bd [data-turn]').forEach(el => {
     const d = +el.dataset.drift || 0, t = +el.dataset.turn || 0;
     gsap.fromTo(el, { yPercent: -d, rotation: -t }, { yPercent: d, rotation: t, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } });
   });
-  // earn: the halftone grain is lit where the cursor is
-  const earn = $('.earn');
-  if (earn) earn.addEventListener('pointermove', e => { const r = earn.getBoundingClientRect(); earn.style.setProperty('--mx', (e.clientX - r.left) + 'px'); earn.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
-  // chain + bento: draw in when seen
-  $$('.chain, .bento').forEach(el => new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { el.classList.add('is-in'); io.disconnect(); } }), { threshold: .35 }).observe(el));
-  // product cards lean toward the cursor
-  if (matchMedia('(hover: hover)').matches && !reduce) $$('.card').forEach(c => {
-    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(900px) rotateX(${-y * 5}deg) rotateY(${x * 6}deg) translateY(-4px)`; });
-    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
-  });
   // progress rail
   const rail = $('#railFill');
   if (rail) { const rp = () => { const h = document.documentElement.scrollHeight - innerHeight; rail.style.transform = `scaleY(${h > 0 ? scrollY / h : 0})`; }; addEventListener('scroll', rp, { passive: true }); rp(); }
   // reveals
-  const rv = $$('.sec-head__p, .p, .ltc__rows li, .deep__in, .card, .viz, .play__card, .pe, .chain li, .nv__card, .bc, .faq details, .supply__notes p, .ratio, .alloc, .facts, .machine__cv, .end__in > *');
+  const rv = $$('.p, .supply__p, .play, .card, .film, .diff__list li, .trace > a, .faq details, .end__p, .end .hero__cta');
   if (hasGsap && !reduce) {
     rv.forEach(el => gsap.fromTo(el, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
   }
 
-  // statement: words light up with scroll
-  const st = $('#storyText');
-  if (st) {
-    st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-    const ws = $$('.w', st);
-    const light = () => { const r = st.getBoundingClientRect(); const p = (innerHeight * .78 - r.top) / (r.height + innerHeight * .3); const n = Math.round(Math.max(0, Math.min(1, p)) * ws.length); ws.forEach((w, i) => w.classList.toggle('on', i < n)); };
-    addEventListener('scroll', light, { passive: true }); light();
+  // ---- waterlines: a real spring line. The coin hits it, the cursor stirs it ----
+  window.__water = {};
+  $$('canvas[data-water]').forEach(c => {
+    const g = c.getContext('2d'), N = 180, y = new Float32Array(N), v = new Float32Array(N); let w = 0, h = 0, on = false, t = 0, last = 0, acc = 0;
+    const inv = c.dataset.water === 'end';
+    const size = () => { const d = Math.min(devicePixelRatio, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); };
+    const step = () => { t += 1 / 60; for (let i = 0; i < N; i++) { const l = y[Math.max(0, i - 1)], r = y[Math.min(N - 1, i + 1)]; v[i] += (l + r - 2 * y[i]) * .22 - y[i] * .0045; v[i] *= .982; } for (let i = 0; i < N; i++) y[i] += v[i]; };
+    const at = i => h / 2 + y[i] + Math.sin(i * .11 + t * .9) * .9 + Math.sin(i * .043 - t * .6) * 1.3;
+    const draw = () => {
+      g.clearRect(0, 0, w, h); const dx = w / (N - 1), p = new Path2D(); p.moveTo(0, at(0));
+      for (let i = 1; i < N; i++) { const mx = (i - .5) * dx; p.quadraticCurveTo((i - 1) * dx, at(i - 1), mx, (at(i - 1) + at(i)) / 2); } p.lineTo(w, at(N - 1));
+      const f = new Path2D(p); f.lineTo(w, h); f.lineTo(0, h); f.closePath();
+      const G = g.createLinearGradient(0, h / 2, 0, h), k = '43,50,61'; G.addColorStop(0, `rgba(${k},.72)`); G.addColorStop(1, `rgba(${k},0)`); if (inv) { const B = g.createLinearGradient(0, h / 2, 0, h); B.addColorStop(0, 'rgba(63,91,234,.86)'); B.addColorStop(.45, 'rgb(63,91,234)'); g.fillStyle = B; } else g.fillStyle = G; g.fill(f);
+      const S = g.createLinearGradient(0, 0, w, 0), s = a => `rgba(226,234,250,${a})`; S.addColorStop(0, s(0)); S.addColorStop(.12, s(.5)); S.addColorStop(.5, s(.85)); S.addColorStop(.88, s(.5)); S.addColorStop(1, s(0));
+      g.strokeStyle = S; g.lineWidth = 1.25; g.stroke(p);
+    };
+    const run = now => { if (!on) return; acc += Math.min(.05, (now - last) / 1000); last = now; while (acc >= 1 / 60) { step(); acc -= 1 / 60; } draw(); if (!reduce) requestAnimationFrame(run); };
+    size(); addEventListener('resize', () => { size(); draw(); });
+    new IntersectionObserver(e => { const was = on; on = e[0].isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(run); } }).observe(c);
+    const hit = (cx, f) => { const r = c.getBoundingClientRect(), k = (cx - r.left) / w * (N - 1); for (let i = 0; i < N; i++) { const d = (i - k) / (5 * Math.max(1, 1000 / w)); v[i] += f * Math.exp(-d * d) * (w < 760 ? .34 : .62); } };
+    let px = null; if (!reduce) addEventListener('pointermove', e => { if (!on) return; const r = c.getBoundingClientRect(), dy = Math.abs(e.clientY - r.top - h / 2); if (dy < 46 && px !== null) hit(e.clientX, Math.max(-1.4, Math.min(1.4, (e.clientX - px) * .03))); px = e.clientX; }, { passive: true });
+    window.__water[c.dataset.water] = { hit };
+  });
+
+  // ---- tokens: the row slides sideways while the section is held ----
+  const tok = $('#tokens'), row = $('#tokRow'), tbar = $('#tokBar');
+  if (tok) {
+    const cards = $$('.tk', row);
+    const slide = () => {
+      const r = tok.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+      const span = Math.max(0, row.scrollWidth - row.parentElement.clientWidth); row.style.transform = `translate3d(${-span * p}px,0,0)`; tbar.style.transform = `scaleX(${.2 + p * .8})`;
+      const f = p * (cards.length - 1); cards.forEach((c, i) => c.classList.toggle('is-near', innerWidth > 760 || Math.abs(i - f) < .75));
+    };
+    addEventListener('scroll', slide, { passive: true }); addEventListener('resize', slide); slide();
+    // keyboard users can still reach every token
   }
 
-  // allocation (docs, 9 rows)
-  const A = [
-    ['LP Emissions Reserve', 40, '33.60B', 'ARG, over 3 years'], ['Protocol Treasury', 20, '16.80B', 'veARG'], ['ARGENT Machine', 19, '15.96B', 'veARG'],
-    ['LitVM Strategic', 11, '9.24B', 'veARG'], ['LitVM Foundation', 2, '1.68B', 'veARG'], ['LitVM Stakers', 2, '1.68B', 'ARG'],
-    ['Strategic Investors', 2, '1.68B', 'veARG'], ['Founding Liquidity', 2, '1.68B', 'ARG'], ['Market Makers', 2, '1.68B', 'ARG']];
-  const LBL = ['LP emissions 40%', 'Treasury 20%', 'Machine 19%', 'LitVM 11%'];
-  const bar = $('#allocBar'), rows = $('#allocRows');
-  if (bar) {
-    bar.innerHTML = A.map((a, i) => `<i style="flex:${a[1]};background:var(--a${i + 1})">${LBL[i] ? `<span style="color:${i < 3 ? 'var(--on-a)' : '#fff'}">${LBL[i]}</span>` : ''}</i>`).join('');
-    rows.innerHTML = A.map((a, i) => `<tr><td><i style="background:var(--a${i + 1})"></i>${a[0]}</td><td>${a[1]}%</td><td>${a[2]}</td><td>${a[3]}</td></tr>`).join('') + `<tr><td><b>Total</b></td><td><b>100%</b></td><td><b>84.00B</b></td><td></td></tr>`;
-    if (hasGsap && !reduce) gsap.from('#allocBar i', { scaleX: 0, duration: 1.4, ease: 'expo.out', stagger: .05, scrollTrigger: { trigger: bar, start: 'top 85%', once: true } });
+  // ---- films ----
+  const FILMS = window.__films || {}, player = $('#player'), pv = $('#playerV');
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  $$('[data-len]').forEach(b => { const f = FILMS[b.dataset.len]; b.textContent = f ? mmss(f.len) : ''; });
+  $$('[data-film]').forEach(b => b.addEventListener('click', () => {
+    const f = FILMS[b.dataset.film]; if (!f) return; const src = asset(`media/film_${b.dataset.film}.mp4`), at = (f.at || {})[b.dataset.at] || 0;
+    if (pv.dataset.k !== b.dataset.film) { pv.dataset.k = b.dataset.film; pv.poster = asset(`media/film_${b.dataset.film}.jpg`); pv.src = src; }
+    player.showModal(); document.documentElement.classList.add('is-film'); if (lenis) lenis.stop();
+    const start = () => { pv.currentTime = at; pv.play().catch(() => {}); }; pv.readyState ? start() : pv.addEventListener('loadedmetadata', start, { once: true });
+  }));
+  const shut = () => { if (player.open) player.close(); };
+  if (player) {
+    player.addEventListener('close', () => { pv.pause(); document.documentElement.classList.remove('is-film'); if (lenis) lenis.start(); });
+    $('#playerX').addEventListener('click', shut); player.addEventListener('click', e => { if (e.target === player) shut(); }); pv.addEventListener('ended', () => setTimeout(shut, 900));
   }
 
-  // engine steps mirror the canvas phase (engine.js sets window.__phase)
-  const steps = $$('#steps li');
-  setInterval(() => { const ph = window.__phase ?? 0; steps.forEach((s, i) => s.classList.toggle('is-on', i <= ph)); }, 120);
-
-  // countdown to the top of the hour
-  const clock = $('#clock');
-  const tick = () => { const d = new Date(), left = 3600 - (d.getMinutes() * 60 + d.getSeconds()); clock.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`; };
-  if (clock) { tick(); setInterval(tick, 1000); }
-
-  // practice swap: constant product, 0.30% fee, 90/10 split. The pool and the wallet both remember each swap.
+  // practice swap: constant product with a 0.30% fee. The pool and both balances remember every swap.
   const X0 = 1000, Y0 = 42840, L0 = 100, FEE = .003;
   let X = X0, Y = Y0, wL = L0, wU = 0, busy = false;
-  const range = $('#pRange'), pIn = $('#pIn'), pOut = $('#pOut'), pPrice = $('#pPrice'), pImp = $('#pImpact'), pFee = $('#pFee'), pLp = $('#pLp'), pVe = $('#pVe'), btn = $('#pSwap'), done = $('#pDone'), balL = $('#pBalL'), balU = $('#pBalU'), reset = $('#pReset');
-  const line = $('#curveLine'), ca = $('#curveA'), cb = $('#curveB'), seg = $('#curveSeg'), INTRO = done.textContent;
+  const range = $('#pRange'), pIn = $('#pIn'), pOut = $('#pOut'), btn = $('#pSwap'), done = $('#pDone'), balL = $('#pBalL'), balU = $('#pBalU'), reset = $('#pReset'), flip = $('#flip'), INTRO = done.textContent;
   const fmt = (n, d = 2) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-  // curve plot: x from 860 to 1140 zkLTC
-  const XA = 860, XB = 1140, sx = x => 30 + (x - XA) / (XB - XA) * 390, sy = y => 270 - (y - 36500) / (50500 - 36500) * 250;
-  const arc = (a, b) => { let d = ''; const n = Math.max(1, Math.ceil(Math.abs(b - a) / 4)); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; d += (d ? 'L' : 'M') + sx(x).toFixed(1) + ' ' + sy(X0 * Y0 / x).toFixed(1); } return d; };
-  line.setAttribute('d', arc(XA, XB));
-  const plX = $('#plX'), plY = $('#plY'), dX = $('#plDX'), dY = $('#plDY');
-  const quote = a => { const out = Y - (X * Y) / (X + a * (1 - FEE)), spot = Y / X; return { out, spot, fee: a * FEE * spot, imp: a ? (1 - (out / a) / spot) * 100 : 0 }; };
-  // a: amount leaving the wallet, from: how much of it has already landed in the pool
-  const plot = (a, from = 0) => { const p = v => [sx(X + v), sy(X0 * Y0 / (X + v))], A = p(from), B = p(a); ca.setAttribute('cx', A[0]); ca.setAttribute('cy', A[1]); cb.setAttribute('cx', B[0]); cb.setAttribute('cy', B[1]); seg.setAttribute('d', arc(X + from, X + a)); };
-  const pool = (x, y) => { plX.textContent = fmt(x, 0); plY.textContent = fmt(y, 0); };
+  const quote = a => Y - (X * Y) / (X + a * (1 - FEE));
+  const fill = () => range.style.setProperty('--f', (range.max > 0 ? range.value / range.max * 100 : 0) + '%');
   const wallet = (l, u) => { balL.textContent = fmt(l, l % 1 ? 1 : 0); balU.textContent = fmt(u); };
-  function upd() {
-    const a = Math.min(+range.value, wL), q = quote(a);
-    pIn.textContent = a; pOut.textContent = fmt(q.out); pPrice.textContent = '$' + fmt(q.spot); pImp.textContent = (q.imp < .01 ? (a ? '<0.01' : '0') : fmt(q.imp)) + '%';
-    pFee.textContent = '$' + fmt(q.fee); pLp.textContent = '$' + fmt(q.fee * .9); pVe.textContent = '$' + fmt(q.fee * .1);
-    plot(a); pool(X, Y); dX.textContent = a ? '+' + a : ''; dY.textContent = a ? '−' + fmt(q.out, 0) : ''; btn.classList.remove('is-done'); btn.disabled = !a; btn.textContent = a ? 'Swap' : wL ? 'Choose an amount' : 'All swapped';
-  }
+  function upd() { const a = Math.min(+range.value, wL); pIn.textContent = a; pOut.textContent = fmt(quote(a)); fill(); btn.classList.remove('is-done'); btn.disabled = !a; btn.textContent = a ? 'Swap' : wL ? 'Choose an amount' : 'All swapped'; }
   function swap() {
     const a = Math.min(+range.value, wL); if (!a || busy) return;
-    const q = quote(a), l0 = wL, u0 = wU; busy = true; range.disabled = true; btn.classList.add('is-done'); btn.textContent = 'Swapped';
-    const settle = () => {
-      X += a; Y -= q.out; wL = l0 - a; wU = u0 + q.out; busy = false; range.disabled = false; range.max = wL; range.value = Math.min(a, wL); reset.hidden = false; wallet(wL, wU);
-      done.textContent = `That was a swap: ${a} zkLTC in, ${fmt(q.out)} USDC out. ` + (wL ? 'The pool price moved a little, so try another.' : 'That is your whole practice wallet.');
+    const q = quote(a), l0 = wL, u0 = wU; busy = true; range.disabled = true; btn.classList.add('is-busy'); flip.classList.remove('go'); void flip.offsetWidth; flip.classList.add('go');
+    const t0 = performance.now(), D = reduce ? 0 : 1000;
+    const run = now => {
+      const k = D ? Math.min(1, Math.max(0, now - t0) / D) : 1, e = 1 - Math.pow(1 - k, 3); wallet(Math.round((l0 - a * e) * 10) / 10, u0 + q * e);
+      if (k < 1) return requestAnimationFrame(run);
+      X += a; Y -= q; wL = l0 - a; wU = u0 + q; busy = false; range.disabled = false; range.max = wL; range.value = Math.min(a, wL); reset.hidden = false; wallet(wL, wU); fill();
+      btn.classList.remove('is-busy'); btn.classList.add('is-done'); btn.textContent = 'Swapped';
+      done.textContent = `You gave ${a} zkLTC and got ${fmt(q)} USDC. That is all a swap is.`; setTimeout(() => { if (!busy) upd(); }, reduce ? 0 : 1300);
     };
-    const t0 = performance.now(), D = reduce ? 0 : 900;
-    const run = now => { const k = D ? Math.min(1, Math.max(0, now - t0) / D) : 1, e = 1 - Math.pow(1 - k, 3); wallet(Math.round((l0 - a * e) * 10) / 10, u0 + q.out * e); plot(a, a * e); pool(X + a * e, Y - q.out * e); if (k < 1) requestAnimationFrame(run); else { settle(); setTimeout(() => { if (!busy) upd(); }, reduce ? 0 : 900); } };
     requestAnimationFrame(run);
   }
   range.addEventListener('input', upd); btn.addEventListener('click', swap);
