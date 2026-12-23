@@ -343,3 +343,4 @@ a:hover .roll>span{transform:translateY(-1.25em)}
 @media (min-width:761px) and (max-width:1120px){.ratio__mid{height:min(40vh,38vw,420px)}.ratio__n{font-size:clamp(24px,3.1vw,34px)}.ratio__side{transform:translateY(calc(-50% + min(11.2vh,10.6vw,118px)))}.ratio .water{top:calc(50% + min(13.6vh,12.9vw,143px) - 130px)}}
 @media (min-width:1600px){.try{grid-template-columns:minmax(0,1fr) minmax(0,clamp(520px,33vw,680px))}.play__field{padding:28px 30px 32px}}
 .try__txt .p{text-wrap:balance}
+.diff__list span,.trace__r p{text-wrap:balance}

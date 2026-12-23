@@ -131,11 +131,14 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   // ---- tokens: the row slides sideways while the section is held ----
   const tok = $('#tokens'), row = $('#tokRow'), tbar = $('#tokBar');
   if (tok) {
-    const cards = $$('.tk', row);
+    const cards = $$('.tk', row), texts = cards.map(c => $('.tk__txt', c));
+    let off = []; const measure = () => { off = cards.map(c => c.offsetLeft - cards[0].offsetLeft); }; measure(); addEventListener('resize', measure);
     const slide = () => {
       const r = tok.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
       const span = Math.max(0, row.scrollWidth - row.parentElement.clientWidth); row.style.transform = `translate3d(${-span * p}px,0,0)`; tbar.style.transform = `scaleX(${.2 + p * .8})`;
       const f = p * (cards.length - 1); cards.forEach((c, i) => c.classList.toggle('is-near', innerWidth > 760 || Math.abs(i - f) < .75));
+      // words leaving on the left fade before they are cut, so nothing rests half read at the edge
+      texts.forEach((x, i) => { x.style.opacity = innerWidth > 760 ? Math.max(0, Math.min(1, 1 - (span * p - off[i]) / (innerWidth * .16))) : ''; });
     };
     addEventListener('scroll', slide, { passive: true }); addEventListener('resize', slide); slide();
     // keyboard users can still reach every token
