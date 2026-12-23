@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 
 export function initCoins(canvas, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(innerWidth < 760 ? Math.min(devicePixelRatio, 1.75) : 1.75);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;

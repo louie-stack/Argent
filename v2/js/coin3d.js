@@ -8,7 +8,7 @@ export function initCoin3d(canvas) {
   const $ = s => document.querySelector(s);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(innerWidth < 760 ? Math.min(devicePixelRatio, 2) : 2);   // 2x even on ordinary screens: the fine relief stays smooth
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
 
@@ -63,8 +63,14 @@ export function initCoin3d(canvas) {
       t.g = g; scene.add(g);
     }
   }
-  const tokSec = $('#tokens');
-  if (tokSec) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { mintTokens(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(tokSec);
+  // prepared in quiet moments after load, one texture a frame, so nothing hitches when the row arrives
+  const tokSec = $('#tokens'), warm = [], dry = []; let warmed = false;
+  async function prewarm() {
+    if (warmed) return; warmed = true; mintTokens(); const seen = new Set();
+    scene.traverse(o => [].concat(o.material || []).forEach(m => ['normalMap', 'roughnessMap'].forEach(k => m[k] && seen.add(m[k]))));
+    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); coin.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g));
+  }
+  if (tokSec) { setTimeout(() => (window.requestIdleCallback || setTimeout)(prewarm), 2600); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { prewarm(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(tokSec); }
 
   const camera = new THREE.PerspectiveCamera(18, 1, .1, 100), D = 40; camera.position.set(0, 0, D);
   let vw = 1, vh = 1, wpp = 1;
@@ -80,7 +86,8 @@ export function initCoin3d(canvas) {
   const story = $('#story'), head = $('#story .h2'), stops = [...document.querySelectorAll('#chain li')];
   let t = 0, last = performance.now(), landed = null, station = -1, endIn = false;
   const splash = (name, x, v) => window.__water && window.__water[name] && window.__water[name].hit(x, v);
-  const TAU = Math.PI * 2, NOCLIP = [], CLIP = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
+  const TAU = Math.PI * 2, CLIP = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e3)];
+  renderer.clippingPlanes = CLIP;
   let born = 0, turn = 0, since = 0;
 
   // where the skipping coin is for a pin progress p: rests on a station, then arcs to the next
@@ -99,12 +106,12 @@ export function initCoin3d(canvas) {
     const sx = i => { const n = 3, r = stops[i].getBoundingClientRect(); return small ? vw * (i * 2 + 1) / (n * 2) : r.left + Math.min(r.width * .5, 130); };
 
     // end of page
-    renderer.clippingPlanes = NOCLIP;
+    CLIP[0].constant = 1e3;   // parked: clips nothing
     if (er.top < vh * 1.1) {
       // surfaces out of the blue: hidden below the line (where the liquid is opaque), then floats
       const R = er.height / 2, x = er.left + er.width / 2, y = er.top + er.height / 2, surf = er.top + er.height * .84;
       const k = cl((vh * .8 - surf) / (vh * .42)), f = 1 - Math.pow(1 - k, 3);
-      CLIP[0].constant = -(vh / 2 - (surf + 52)) * wpp; renderer.clippingPlanes = CLIP;
+      CLIP[0].constant = -(vh / 2 - (surf + 52)) * wpp;
       coin.visible = k > 0; put(coin, x, L(surf + R * 1.1, y, f) + Math.sin(t * 1.1) * 4 * f, R);
       coin.rotation.set((1 - f) * 1.1 + my * .25 - .06, mx * .45 + Math.sin(t * .5) * .16 + (1 - f) * -2.4, (1 - f) * .5);
       if (k > .1 && !endIn) { endIn = true; splash('end', x, -13); } else if (k <= 0) endIn = false;
@@ -160,6 +167,11 @@ export function initCoin3d(canvas) {
   function frame(now) {
     const dt = Math.min((now - last) / 1000, .05); last = now; if (!still) t += dt;
     mx += (tx - mx) * .06; my += (ty - my) * .06;
+    if (warm.length) { const i = warm.findIndex(x => x.image && x.image.complete !== false && x.image.width); if (i >= 0) renderer.initTexture(warm.splice(i, 1)[0]); }
+    if (dry.length && !warm.length) {       // a first real draw of each coin, inside one pixel, both ways up: the driver builds its shaders now, not mid-scroll
+      const g = dry.pop(), v = coin.visible; coin.visible = false; g.visible = true; g.position.set(0, 0, 0); g.scale.setScalar(1);
+      renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); for (const y of [0, Math.PI]) { g.rotation.set(0, y, 0); renderer.render(scene, camera); } renderer.setScissorTest(false); g.visible = false; coin.visible = v;
+    }
     travel(); tokens();
     const any = coin.visible || toks.some(o => o.g && o.g.visible);
     if (any || !blank) renderer.render(scene, camera); blank = !any;

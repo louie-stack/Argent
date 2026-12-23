@@ -5,18 +5,16 @@ didn't show real study of the references. v1 is kept in `site/` for reference on
 
 ## What the site is for (from every note we have)
 - **Who has to land here:**
-  1. Litecoin OGs, who have mined since 2011 and never used a DEX (Robbie). Argent will be "the very first DEX they ever use".
+  1. Litecoin OGs, who have mined since 2011 and never used a DEX. Argent will be "the very first DEX they ever use".
   2. LPs and DeFi users weighing the yield.
-  3. Investors before Consensus HK (1-3 Feb). Argent has the largest raise in the cohort.
-  4. LitVM projects that need pools. Argent is the cohort's anchor: "every project plugs in".
-- **The job:** look premium and trustworthy. Team call 15 Dec: "right now branding is an afterthought. Direction: a pressed silver
-  coin or coat of arms (argent means silver, and money)."
+  3. LitVM projects that need pools.
+- **The job:** look premium and trustworthy. Direction: a pressed silver coin (argent means silver, and money).
 - **Positioning:**
   - the native, chain-aligned DEX (Trantor), not an extractive multichain one
   - "the liquidity hub of LitVM" (Louie)
-  - "Litecoin is silver to Bitcoin's gold" (Robbie, 15 years of recall)
+  - "Litecoin is silver to Bitcoin's gold" (15 years of recall)
   - "A thousand ARG for every Litecoin" (84B vs 84M)
-- **Education:** Robbie suggested gamifying the experience; Aztec stressed that people understand risk as well as opportunity. So the page explains plainly and lets you try it with no risk.
+- **Education:** Make the experience a game; people understand risk as well as opportunity. So the page explains plainly and lets you try it with no risk.
 - **Goal action:** Launch app (testnet, free test tokens). Secondary: Docs, X.
 
 ## What the references teach (studied 19 Dec, captures in research/refs)
@@ -50,7 +48,7 @@ didn't show real study of the references. v1 is kept in `site/` for reference on
    mint function. The allocation follows.
 4. **What you can do:** Trade, Earn, Launch, as three plain-language cards with mini UIs linking into the app.
 5. **The engine:** "Rewards follow the fees. Every hour." A clean light-mode visual.
-6. **Try it (Robbie):** "Your first swap, with no risk." A play-money swap that shows where the fee goes (LPs 90%, veARG 10%) and
+6. **Try it:** "Your first swap, with no risk." A play-money swap that shows where the fee goes (LPs 90%, veARG 10%) and
    what slippage means, then hands off to the testnet.
 7. **veARG + Machine (sable chapter):** lock, earn, renew; the Machine buys and locks forever.
 8. **Native, not extractive (Trantor):** value stays on LitVM.

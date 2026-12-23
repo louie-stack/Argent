@@ -5,7 +5,7 @@ const b=await chromium.launch({executablePath:'C:/Program Files/BraveSoftware/Br
 const p=await(await b.newContext({viewport:{width:+W,height:+H}})).newPage();await p.goto(u,{waitUntil:'load'});await p.waitForTimeout(3000);
 await p.addStyleTag({content:'.nav,.rail,.coin3d,main>section>*:not(.bd),.pin-spacer{visibility:hidden!important}main>section .bd *{visibility:visible}'});
 const q=await(await b.newContext()).newPage();
-for(const s of ['try','ltc','story','do','trust','detail','engine','earn','native','supply','faq']){
+for(const s of ['supply','story','swap','use','tokens','different','team','faq','end']){
  const y=await p.evaluate(s=>document.getElementById(s).getBoundingClientRect().top+scrollY,s);
  await p.evaluate(v=>window.__lenis?window.__lenis.scrollTo(v,{immediate:true}):scrollTo(0,v),y-H/2);await p.waitForTimeout(500);
  const top=await p.evaluate(s=>document.getElementById(s).getBoundingClientRect().top,s);

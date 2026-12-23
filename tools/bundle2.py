@@ -2,7 +2,7 @@
 import base64, re, sys, os
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'v2')
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Desktop/Argent Homepage v2.html')
-MT = {'.mp4': 'video/mp4', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.js': 'text/javascript'}
+MT = {'.mp4': 'video/mp4', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.vtt': 'text/vtt'}
 cache = {}
 def b64(data, ext): return f"data:{MT[ext]};base64," + base64.b64encode(data).decode()
 def uri(rel, base=ROOT):
@@ -15,6 +15,9 @@ css = re.sub(r"url\(['\"]?(\.\./[^)'\"]+)['\"]?\)", lambda m: f"url({uri(m.group
 html = html.replace('<link rel="stylesheet" href="css/main.css">', '<style>' + css + '</style>')
 html = re.sub(r'<link rel="preload"[^>]*>\n?', '', html)
 imgs = lambda s: re.sub(r"'(img/[^']+)'", lambda k: "'" + uri(k.group(1)) + "'", s)
+def tok(s):  # coin3d.js builds these names from a template string
+    d = {f'{k}_{c}': uri(f'img/tok_{k}_{c}.webp') for k in ('ltc', 'zkltc', 'litvm') for c in 'nr'}
+    return re.sub(r'`img/tok_\$\{t\.k\}_([nr])\.webp`', lambda m: "window.__tok[t.k + '_" + m.group(1) + "']", s), d
 def js(m): return '<script>' + imgs(rd(m.group(1))).replace('</script', '<\\/script') + '</script>'
 html = re.sub(r'<script src="([^"]+)"></script>', js, html)
 # modules: each embedded once as a data URI, wired together with an import map (no nesting)
@@ -25,12 +28,12 @@ fix = lambda t: (t.replace('"./three.core.min.js"', '"argent:three-core"').repla
                   .replace("'./set.js'", "'argent:set'").replace("'../vendor/SVGLoader.js'", "'argent:svgloader'"))
 # round 7: studio/set/scenes (real-time 3D) are no longer loaded by the page, so they stay out of the bundle
 M = {'argent:three-core': 'vendor/three.core.min.js', 'argent:three': 'vendor/three.module.min.js', 'argent:coins': 'js/coins.js', 'argent:coin3d': 'js/coin3d.js'}
-imap = {k: b64(fix(imgs(rd(v))).encode(), '.js') for k, v in M.items()}
+imap = {k: b64(tok(fix(imgs(rd(v))))[0].encode(), '.js') for k, v in M.items()}
 html = html.replace("'./js/coins.js'", "'argent:coins'").replace("'./js/coin3d.js'", "'argent:coin3d'").replace("'./js/scenes.js'", "'argent:scenes'")
 html = html.replace('<script type="module">', '<script type="importmap">' + json.dumps({'imports': imap}) + '</script>\n<script type="module">', 1)
 # media (dark set only) is looked up by main.js through window.__media
-media = {f'media/{f}': uri(f'media/{f}') for f in sorted(os.listdir(os.path.join(ROOT, 'media'))) if '_dark.' in f}
-html = html.replace('<body>', '<body>\n<script>window.__media=' + json.dumps(media) + '</script>', 1)
+media = {f'media/{f}': uri(f'media/{f}') for f in sorted(os.listdir(os.path.join(ROOT, 'media'))) if '_dark.' in f or f.startswith('film_')}
+html = html.replace('<body>', '<body>\n<script>window.__media=' + json.dumps(media) + ';window.__tok=' + json.dumps(tok('')[1]) + '</script>', 1)
 html = re.sub(r'(src|href|content)="(img/[^"]+)"', lambda m: f'{m.group(1)}="{uri(m.group(2))}"', html)
 open(OUT, 'w', encoding='utf8').write(html)
 print(OUT, round(len(html) / 1e6, 2), 'MB')

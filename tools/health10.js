@@ -1,0 +1,10 @@
+// links, first-load weight, scroll frame times, reduced motion
+const { chromium } = require('C:/Users/Graph/litvm-mobile-qa/node_modules/playwright-core');
+(async()=>{const b=await chromium.launch({executablePath:'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});
+const p=await(await b.newContext({viewport:{width:1440,height:900}})).newPage();let w=0;const big=[];p.on('response',async r=>{const n=+(r.headers()['content-length']||0);w+=n;if(n>2e5)big.push(r.url().split('/').slice(3).join('/')+' '+(n/1e6).toFixed(2))});
+await p.goto('http://127.0.0.1:5191/');await p.waitForTimeout(4000);console.log('first load MB',(w/1e6).toFixed(2),big.join(', '));
+const f=await p.evaluate(()=>new Promise(ok=>{const T=[];let l=performance.now(),y=0;const H=document.documentElement.scrollHeight-innerHeight;(function s(n){T.push(n-l);l=n;y+=14;__lenis.scrollTo(y,{immediate:true});y<H?requestAnimationFrame(s):ok(T.slice(5))})(l)}));f.sort((a,b)=>a-b);console.log('frame ms median',f[f.length>>1].toFixed(1),'p95',f[f.length*.95|0].toFixed(1),'max',f[f.length-1].toFixed(0));
+const links=await p.$$eval('a[href^="http"]',a=>[...new Set(a.map(e=>e.href))]);const q=await(await b.newContext()).newPage();
+for(const u of links){try{const r=await q.goto(u,{waitUntil:'domcontentloaded',timeout:25000});await q.waitForTimeout(1500);console.log(r&&r.status(),u,'|',(await q.title()).slice(0,60))}catch(e){console.log('FAIL',u,e.message.slice(0,60))}}
+const c=await(await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'})).newPage();const er=[];c.on('pageerror',e=>er.push(e.message));await c.goto('http://127.0.0.1:5191/');await c.waitForTimeout(3000);let i=0;for(const s of ['#top','#supply','#story','#tokens']){await c.$eval(s,e=>scrollTo(0,e.getBoundingClientRect().top+scrollY));await c.waitForTimeout(700);await c.screenshot({path:`qa/r10/rm${i++}.png`});}console.log('reduced errors',er);
+await b.close();})();

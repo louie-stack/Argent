@@ -8,8 +8,12 @@
   const asset = p => (window.__media || {})[p] || p; // the single-file copy embeds its media
 const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => {
     if (on && !v.src) { const n = `media/${v.dataset.media}_dark`; v.poster = asset(n + '.jpg'); v.src = asset(n + '.mp4'); }
-    if (on && !reduce) v.play().catch(() => {}); else if (v.src) v.pause();
+    v._on = on && !reduce;
+    if (v._on) { if (!queue.includes(v)) queue.push(v); if (!timer) timer = setTimeout(startNext, 0); } else if (v.src) v.pause();
   }), { rootMargin: '60% 0px' });
+  // clips start one at a time, a beat apart: several decoders waking in the same frame is a visible hitch
+  const queue = []; let timer = 0;
+  function startNext() { const v = queue.shift(); if (v && v._on) v.play().catch(() => {}); timer = queue.length ? setTimeout(startNext, 140) : 0; }
   $$('video[data-media]').forEach(v => vio.observe(v));
 
   // smooth scroll
@@ -89,7 +93,8 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
     const d = +el.dataset.drift || 0, t = +el.dataset.turn || 0;
     gsap.fromTo(el, { yPercent: -d, rotation: -t }, { yPercent: d, rotation: t, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } });
   });
-  // progress rail
+  // progress rail (steps aside while the token row slides past the right edge)
+  { const tk = $('#tokens'), ra = $('.rail'); if (tk && ra) new IntersectionObserver(([e]) => ra.classList.toggle('is-off', e.isIntersecting), { rootMargin: '-50% 0px -49% 0px' }).observe(tk); }
   const rail = $('#railFill');
   if (rail) { const rp = () => { const h = document.documentElement.scrollHeight - innerHeight; rail.style.transform = `scaleY(${h > 0 ? scrollY / h : 0})`; }; addEventListener('scroll', rp, { passive: true }); rp(); }
   // reveals
@@ -115,7 +120,8 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
       g.strokeStyle = S; g.lineWidth = 1.25; g.stroke(p);
     };
     const run = now => { if (!on) return; acc += Math.min(.05, (now - last) / 1000); last = now; while (acc >= 1 / 60) { step(); acc -= 1 / 60; } draw(); if (!reduce) requestAnimationFrame(run); };
-    size(); addEventListener('resize', () => { size(); draw(); });
+    size(); draw(); g.getImageData(0, 0, 1, 1);   // one real draw behind the loader, so the first splash does not wait on the graphics driver
+    addEventListener('resize', () => { size(); draw(); });
     new IntersectionObserver(e => { const was = on; on = e[0].isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(run); } }).observe(c);
     const hit = (cx, f) => { const r = c.getBoundingClientRect(), k = (cx - r.left) / w * (N - 1); for (let i = 0; i < N; i++) { const d = (i - k) / (5 * Math.max(1, 1000 / w)); v[i] += f * Math.exp(-d * d) * (w < 760 ? .34 : .62); } };
     let px = null; if (!reduce) addEventListener('pointermove', e => { if (!on) return; const r = c.getBoundingClientRect(), dy = Math.abs(e.clientY - r.top - h / 2); if (dy < 46 && px !== null) hit(e.clientX, Math.max(-1.4, Math.min(1.4, (e.clientX - px) * .03))); px = e.clientX; }, { passive: true });
@@ -141,9 +147,9 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   $$('[data-len]').forEach(b => { const f = FILMS[b.dataset.len]; b.textContent = f ? mmss(f.len) : ''; });
   $$('[data-film]').forEach(b => b.addEventListener('click', () => {
     const f = FILMS[b.dataset.film]; if (!f) return; const src = asset(`media/film_${b.dataset.film}.mp4`), at = (f.at || {})[b.dataset.at] || 0;
-    if (pv.dataset.k !== b.dataset.film) { pv.dataset.k = b.dataset.film; pv.poster = asset(`media/film_${b.dataset.film}.jpg`); pv.src = src; }
+    if (pv.dataset.k !== b.dataset.film) { pv.dataset.k = b.dataset.film; pv.poster = asset(`media/film_${b.dataset.film}.jpg`); pv.src = src; pv.replaceChildren(Object.assign(document.createElement('track'), { kind: 'captions', srclang: 'en', label: 'English', src: asset(`media/film_${b.dataset.film}.vtt`) })); }
     player.showModal(); document.documentElement.classList.add('is-film'); if (lenis) lenis.stop();
-    const start = () => { pv.currentTime = at; pv.play().catch(() => {}); }; pv.readyState ? start() : pv.addEventListener('loadedmetadata', start, { once: true });
+    pv.currentTime = at; pv.play().catch(() => {});   // straight from the click: nothing is preloaded, and a start time set early is honoured once it loads
   }));
   const shut = () => { if (player.open) player.close(); };
   if (player) {

@@ -1,6 +1,45 @@
 # ARGENT HOMEPAGE: START HERE
 
-## Where we left off (2026-12-21, end of day)
+## Where we left off (2026-12-23, round 10, built unattended)
+- **Round 10 is committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+- Brief: a marketing page, not a manual. Say what Argent is, make it exciting and clear, send people to the app.
+- To view: double-click `~/Desktop/Argent Homepage v2.html`, or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
+
+## Round 10: what the page is now
+Order: hero -> "A thousand ARG for every Litecoin" -> Why Argent -> practice swap -> Trade / Earn / Launch -> Every token has one job ->
+What makes Argent different (film) -> Team, "Trace it" -> FAQ -> Now try it on testnet.
+- **One travelling coin** (`v2/js/coin3d.js`): floats in the hero, falls out, lands on the waterline between the two supplies, skips across
+  Litecoin / LitVM / Argent, and surfaces from the blue at the end. `[data-coin]` elements mark its stops. Waterlines are in `main.js`
+  (`window.__water[name].hit(x, force)`).
+- **Token row** scrolls sideways while pinned: LTC -> zkLTC -> ARG -> veARG -> LITVM, joined by what you do ("Lock it", "Get paid in").
+- **Practice swap** keeps its maths and balances; the pool, curve and slippage panel is gone.
+- **Films** replace the old engine, veARG, Machine, native and allocation sections. Built in `gen/film/`:
+  `script.txt` (narration) -> `vo.py 0.9 am_liam` (local Kokoro voice) -> `films.js` (scenes, timed to the narration) ->
+  `shoot.js <film> full gen/out/film/<film>.mp4 12` -> `mux.py <film> <mp4>` (voice, captions, poster, lengths into `v2/js/films.js`).
+  Stills: `shoot.js <film> still <dir> t1,t2`. `loop` is the silent clip behind the play button. About 1 to 3 minutes a film on the GPU.
+- **Card loops**: `gen/kit/cards.py`, encoded with `AZURE=1 bash gen/kit/encode.sh ...` (pulls Blender's cobalt onto the site's azure).
+- Token coins: `gen/obverse.py 1024 <arg|ltc|zkltc|litvm|yours>`.
+- QA: `tools/r10.js` (shots at chosen points), `tools/func10.js` (swap, nav, player, FAQ, tab order), `tools/seams.js` (the "end" number is
+  false: that section has no backdrop layer).
+
+- Scroll smoothness: coins and waterlines are drawn once in advance, clips start one at a time. First visit still showed one-off pauses
+  (about 0.1 to 0.5 s) when measured with the graphics card fully busy with another render. **Re-measure on an idle machine**
+  (`tools/health10.js` prints frame times, link checks and load weight; first load is about 1.7 MB).
+- DefiLlama refuses automated visits, so its page (defillama.com/protocol/giga) has not been opened by us: click it once.
+- Engraved lines now load as `img/bg/*.webp` (redraw with `tools/bgwebp.js`).
+
+## Round 10: UNCONFIRMED (my wording or choices, for Louie / the client to check)
+- Headline "Set your Litecoin in motion."
+- LITVM described as "the network's own token", and that LTC is brought across to become zkLTC (docs intent, not live on mainnet).
+- Lettering on the LTC, zkLTC, LITVM and star coins, and MMXXVI on the ARG coin's reverse, are ours.
+- "$850M+ traded on GIGA DEX since July 2026" is DefiLlama's V2 + V3 all-time total ($857M on 2026-12-23). It replaces $569M+.
+- The Cantina review covers GIGA, not Argent. The page says so; Argent's own review is still in progress per their docs.
+- "Keep up to 90% of the fee" is for Creator pools, which projects apply for.
+- Film narration is a local synthetic voice.
+- Share image link is absolute (argent-chi.vercel.app): change it if the domain changes.
+- Still wanted from Apex Labs: vector logo, X handle.
+
+## Previous: where we left off (2026-12-21, end of day)
 - **Round 9 is LIVE and SENT FOR REVIEW by Louie on 2026-12-21**: https://argent-chi.vercel.app (branch `main`).
   **Next step: wait for the review feedback Louie passes on.** Discuss notes first, then build.
 - **Dark only (Louie's decision).** Toggle and light theme removed; the light version is in git at 766c6cc.
@@ -178,9 +217,8 @@ no giant ARGENT footer, slot the footer in like polygon.technology; condense den
   - Add `#back` or `#front` to the URL to lock the token coin's face, for checking.
 
 ## Direction: "Struck in silver"
-Argent means silver. Robbie: "Litecoin is the silver to Bitcoin's gold". Team call: "a pressed silver coin or coat of
-arms logo mark", "premium and trustworthy". Robbie also asked for a no-risk, gamified first DEX experience for
-Litecoin OGs. So:
+Argent means silver, and Litecoin is the silver to Bitcoin's gold. The mark is treated as a pressed silver coin: premium,
+trustworthy, and a no-risk first DEX experience for long-time Litecoin holders. So:
 - Heraldic palette: argent #EEF0F3 page, sable #0B0D10 chapters, one azure #3A5CFF accent. General Sans
   (Fontshare, free licence) + Geist Mono. No serif, none of their moonlit imagery.
 - One hero idea (Lusion-style craft): a real-time three.js sheet of pressed-silver ARG coins (their mark, baked normal
@@ -200,14 +238,13 @@ REAL (from their docs, deck or app): 84B fixed supply / 1,000 per LTC, the alloc
 renew, no exit penalty, hourly fee-based emissions, 90/10 fee split, creator pools up to 90%, Uniswap v2 / PancakeSwap v3
 designs, immutable pools, Cantina review on GIGA, Argent Protect, the 5 testnet pairs, app URLs.
 UNCONFIRMED (invented or derived by me; check before launch):
-- "$569M+ traded on GIGA DEX" is shown as "per Apex Labs" only. Our notes say GIGA TVL is far lower, so TVL is left off.
+- (superseded in round 10: the team figure is now $850M+, from DefiLlama)
 - "15% of all ARG allocated to LitVM" is the sum of the docs' LitVM strategic + foundation + stakers rows.
 - The engine's fees/hour and shares are simulated, and labelled as such. The rebalance countdown runs to the top of each hour.
 - The playground pool (1,000 zkLTC / 42,840 USDC) is illustrative and labelled. The Trade card uses the same maths.
 - X link: x.com/Argent_DEX (assumed handle).
 - The coin artwork (obverse A, reverse "84B ARG" + legend) is our design, not their brand.
 - FAQ wording is mine (testnet tokens have no value; you only vote if you want to; no new ARG can be minted).
-- Raise and FDV are deliberately off the page.
 
 ## Open questions for Louie
 - Which X handle and which launch-date wording to use (mainnet date is TBC).
