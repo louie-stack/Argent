@@ -1,25 +1,42 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Round 15 is awaiting his review**: still icons and the remade "What makes Argent different" film. Get his notes on it, then discuss the Trade, Earn and Launch films.
-2. Questions still open:
-   - Do the film voice and music sound right? They were only checked by transcript and level meter.
-   - Tell Argent why the practice swap they asked for became a film button (see round 12), when the new version is sent.
+1. **Ask Louie for his notes on the Earn and Launch films** (round 17). They were built without a clear go-ahead: he had asked to review one film at a time. Change nothing until he replies.
+2. Films so far: "What makes Argent different" approved. Trade liked, and its music changed to the calm track he picked. Earn and Launch have no notes from him yet.
+3. Still open:
+   - Earn and Launch: do the voice and the music joins (about 28 s in Earn, 24 s in Launch) sound right? Checked by transcript and level meter only, never by ear.
+   - Check with Argent: the films say "lock your ARG" without the separate staking step, and "Litecoin" for zkLTC.
+   - Tell Argent why the practice swap they asked for became a film button (round 12), when the new version is sent.
    - $850M+ (DefiLlama): click defillama.com/protocol/giga once, it blocks our automated check.
    - Is @Argent_DEX the right X account? Can Argent confirm the zkLTC and LITVM descriptions, say plainly why veARG exists, and send a vector logo?
-3. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and play the films there.
+   - LitVM's wording for "Bridging real Litecoin isn't open yet" (FAQ and the LTC question).
+4. When he says push: `git push origin main` (this publishes the live site), then check https://argent-chi.vercel.app and play all four films there.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-28, round 15)
-- **Rounds 10 to 15 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
-- To view: double-click `~/Desktop/Argent Homepage v2.html` (films inside it are 720p; the site serves 1080p),
-  or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
-- Untracked, on this computer only: `gen/r9/` (round 9 page backup), `gen/r11/` (page files before round 12), `gen/tok/` (token coin sources).
-  Ignored by git: `gen/film/tex/`, narration wavs in `gen/film/vo2/`.
+## Where we left off (2026-12-28, round 17)
+- **Rounds 10 to 17 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+- To view: double-click `~/Desktop/Argent Homepage v2.html` (one file, rebuilt by `python tools/bundle2.py`),
+  or `node tools/serve.js 5191` and open http://127.0.0.1:5191/. Each film is also on the Desktop as "Argent - <name>.mp4".
+- On this computer only, ignored by git: `gen/r9/`, `gen/r11/`, `gen/r15/` (page and film backups, including the old Earn and Launch), `gen/tok/`, `gen/out/` (renders), `gen/film/tex/`, narration wavs, `gen/film/vo2/d3/music/`.
 
-## Round 15: still icons, and the big film remade (built, awaiting review)
+## The four films: how to change one (run from `gen/film/`)
+| Film | Scenes | Length | Music |
+|---|---|---|---|
+| different | `different.js` | 56 s | Pixabay 641826, `vo2/d3/bed.py` |
+| trade | `trade.js` | 50 s | Pixabay 133249, `vo2/d3/softbed.py` |
+| earn | `earn.js` + `common.js` | 47 s | same track, `soft_earn` |
+| launch | `launch.js` + `common.js` | 43 s | same track, `soft_launch` |
+1. **Words:** change the line in `vo2/lines.py`, `vo2/d3/lines.py` and `vo2/text.json`. Record in `vo2/d3` with `gen.py v_fenrir <seeds> <keys>`, score with `score.py`, put the take in `vo2/picks.json`, then `python prep.py <keys>` in `vo2`. Timing between lines is PACE in `film.js`.
+2. **Look:** `node shoot.js <film> still <dir> t1,t2 4` gives stills at those seconds. Look at them before rendering.
+3. **Render:** `bash parts.sh <film> <absolute dir> 20 0 1 2 3 4 5 6`, in 8 s pieces. Under 48 s use pieces 0 to 5 with `LAST=5` in front. After a small picture change, render only the pieces it touches.
+4. **Join** the pieces (ffmpeg concat), copy `p0.json` to `<film>.json` beside the joined file, then `python mux.py <film> <file.mp4>`. If the length changed, cut the music again first.
+5. **Check:** `python vo2/check.py <film>`, `node tools/player11.js <out> 1536 776`, then rebuild the single file.
+
+**What he wants in the films:** one dark 3D world; every line has its own picture; big 3D words that land as they are spoken, on clear floor, never cropped or covered; words with no letters that sink into the floor (g, j, p, q, y); the same voice (`v_fenrir`); calm music. **Not:** flat colour slides, liquid pool, app panels, long still moments, dramatic music in the card films, sound effects.
+
+## Round 15: still icons, and the big film remade (film approved, icons awaiting review)
 - **Icons**: objects never move now, only one pass of light. `gen/kit/chain.py` -> `gen/out/st_*` -> `bash gen/kit/run_icons15.sh` (same framing and blue as before; shadows fade before the frame edge).
-- **"What makes Argent different" remade from nothing** (script, voice, music, every shot). The other three films are untouched until Louie has reviewed this one. He saw the first 16 s on 2026-12-28 and liked the direction.
+- **"What makes Argent different" remade from nothing** (script, voice, music, every shot). He saw the first 16 s on 2026-12-28 and liked the direction.
   - One connected world: votes fall in a cold room -> an ARG coin rolls through and clears them -> a stage that is a LitVM coin, with six pools as a clock ->
     fees that never leave its edge -> the Machine rises through the middle -> 19 of 100 coins -> locked -> buys, locks, never sells -> everything at once -> the name.
   - Scenes: `gen/film/different.js`. New parts in `world.js`: `letters` (real 3D headlines, outlines from `letters.py`), `stage`, `dish`, `vote`. No liquid, no flat colour slides.
@@ -341,7 +358,7 @@ UNCONFIRMED: veARG dial keys = 6 months of the lock (one per month) is my visual
 - Bundle: unused real-time 3D modules dropped and coin maps shipped as 1536 WebP: 17.5 MB -> 6.05 MB.
 - TODO: og.jpg (social share image) still shows the old A; regenerate.
 
-- **Round 15b (2026-12-28), his review of the film:** direction good; voice (house2) rejected; some words did not fit their scenes. He picked option 1 of five: `v_fenrir` in `vo2/d3/gen.py` (Chatterbox, Kokoro am_fenrir as reference). Use it for the other Argent films too, once he agrees (UNCONFIRMED). Headlines now stand on clear ground, no letters below the baseline sink into the floor, and those on the coin follow its rim. Film is 56 s; hits: `bed.py 13.243 44.743 56.14`. NEXT: his review, then Trade, Earn, Launch.
+- **Round 15b (2026-12-28), his review of the film:** direction good; voice (house2) rejected; some words did not fit their scenes. He picked option 1 of five: `v_fenrir` in `vo2/d3/gen.py` (Chatterbox, Kokoro am_fenrir as reference). He then asked for the same voice in the other films. Headlines now stand on clear ground, no letters below the baseline sink into the floor, and those on the coin follow its rim. Film is 56 s; hits: `bed.py 13.243 44.743 56.14`. NEXT: his review, then Trade, Earn, Launch.
 
 - **Round 16 (2026-12-28): Trade film remade.** He approved the main film ("i actually like it") and asked for the three card films in the same voice, Trade first; review it before starting Earn and Launch. New: `gen/film/trade.js` (scenes), script in `vo2/lines.py` (trade1 to trade9), voice `v_fenrir`, music `bed.py 13.305 38.505 49.95 bed_trade`, render `parts.sh trade gen/out/film16`. 50 s. Prices in it (84 USDC per zkLTC) are made up and labelled "Example price". Card loops on the page unchanged.
 
