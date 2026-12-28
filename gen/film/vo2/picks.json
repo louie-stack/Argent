@@ -1,11 +1,4 @@
 {
- "trade1": "takes2\\trade1_23.wav",
- "trade2": "takes2\\trade2_7.wav",
- "trade3": "takes2\\trade3_23.wav",
- "trade4": "takes2\\trade4_7.wav",
- "trade5": "takes2\\trade5_7.wav",
- "trade6": "takes2\\trade6_31.wav",
- "trade7": "takes2\\trade7_23.wav",
  "earn1": "takes2\\earn1_31.wav",
  "earn2": "takes2\\earn2_23.wav",
  "earn3": "takes2\\earn3_31.wav",
@@ -24,5 +17,14 @@
  "machine1": "d3/v_fenrir/machine1_7.wav",
  "machine2": "d3/v_fenrir/machine2_7.wav",
  "machine3": "d3/v_fenrir/machine3_7.wav",
- "diff3": "d3/v_fenrir/diff3_7.wav"
+ "diff3": "d3/v_fenrir/diff3_7.wav",
+ "trade1": "d3/v_fenrir/trade1_11.wav",
+ "trade2": "d3/v_fenrir/trade2_31.wav",
+ "trade3": "d3/v_fenrir/trade3_11.wav",
+ "trade4": "d3/v_fenrir/trade4_31.wav",
+ "trade5": "d3/v_fenrir/trade5_5.wav",
+ "trade6": "d3/v_fenrir/trade6_11.wav",
+ "trade7": "d3/v_fenrir/trade7_31.wav",
+ "trade8": "d3/v_fenrir/trade8_31.wav",
+ "trade9": "d3/v_fenrir/trade9_5.wav"
 }

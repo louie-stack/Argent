@@ -1,34 +1,52 @@
 WEBVTT
 
-00:00:01.750 --> 00:00:06.559
-Say you have some Litecoin, and you want to trade it for something else.
+00:00:00.950 --> 00:00:03.170
+Say you've got some Litecoin on LitVM,
 
-00:00:06.759 --> 00:00:12.139
-Normally, you would need to find somebody who wants the other side of that deal.
+00:00:03.170 --> 00:00:06.052
+and you'd like to trade it for something else.
 
-00:00:12.139 --> 00:00:14.981
-Here, you trade with a pool instead.
+00:00:06.082 --> 00:00:09.342
+Normally, a trade needs somebody on the other side.
 
-00:00:15.181 --> 00:00:17.421
-It holds two tokens, side by side,
+00:00:09.342 --> 00:00:11.102
+Someone who wants what you have,
 
-00:00:17.421 --> 00:00:20.256
-supplied by people just like you.
+00:00:11.102 --> 00:00:13.205
+right when you want what they've got.
 
-00:00:20.456 --> 00:00:22.776
-Choose how much you want to swap,
+00:00:13.305 --> 00:00:16.025
+On Argent, you don't have to find anyone.
 
-00:00:22.776 --> 00:00:27.345
-and you can see what you will get back before you agree to anything.
+00:00:16.025 --> 00:00:17.660
+You trade with a pool.
 
-00:00:27.545 --> 00:00:30.885
-Then your token goes in, and the other one comes out,
+00:00:17.983 --> 00:00:20.923
+It's just two tokens, sitting side by side,
 
-00:00:30.885 --> 00:00:33.068
-straight into your own wallet.
+00:00:20.923 --> 00:00:22.728
+put there by people like you.
 
-00:00:33.268 --> 00:00:38.071
-A small fee stays behind, and it goes to the people who filled the pool.
+00:00:23.151 --> 00:00:24.911
+Pick how much you want to swap.
 
-00:00:38.271 --> 00:00:42.557
-One simple step, and nobody holds your money in between.
+00:00:24.911 --> 00:00:28.454
+You'll see what you get back, before you agree to anything.
+
+00:00:28.827 --> 00:00:31.407
+Then one goes in, and the other comes out.
+
+00:00:31.407 --> 00:00:32.788
+Straight to your wallet.
+
+00:00:33.361 --> 00:00:38.031
+Every swap pays a small fee, and most of it goes to the people who filled the pool.
+
+00:00:38.505 --> 00:00:40.425
+One move, and it's done.
+
+00:00:40.425 --> 00:00:42.598
+Nobody holds your money in the middle.
+
+00:00:42.848 --> 00:00:45.187
+That's trading on Argent.
