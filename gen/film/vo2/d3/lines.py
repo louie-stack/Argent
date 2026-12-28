@@ -20,3 +20,21 @@ L.update({      # trade, round 16
  'trade8': "One move, and it's done. Nobody holds your money in the middle.",
  'trade9': "That's trading on Argent.",
 })
+L.update({      # earn and launch, round 17 (facts: research/live docs: liquidity, emissions, veARG, creator)
+ 'earn1': "Got crypto that's just sitting there? On Argent, you can put it to work.",
+ 'earn2': "Every trade needs a pool to trade with. And those pools are filled by people like you.",
+ 'earn3': "You put in two tokens, side by side. From then on, every time somebody swaps, you get a share of the fee.",
+ 'earn4': "The busier the pool, the more it earns. And the busiest ones can earn extra, in A R G. That's Argent's own token.",
+ 'earn5': "Then there's a second way. You can lock your A R G for six months.",
+ 'earn6': "Keep that lock renewed, and you get a share of the fees from every pool on Argent, not just your own.",
+ 'earn7': "Fill a pool, lock your A R G, or do both. It's up to you.",
+ 'earn8': "That's earning on Argent.",
+ 'launch1': "Say you've made a token. Right now, it has no market. Nobody can buy it, and nobody can sell it.",
+ 'launch2': "So, you give it a home. You open its first pool on Argent.",
+ 'launch3': "Your token goes on one side, Litecoin goes on the other, and it's open for trading.",
+ 'launch4': "You can also apply for a creator pool. That's where you choose the swap fee, from one to five percent.",
+ 'launch5': "And up to ninety percent of that fee goes to you, on every single trade.",
+ 'launch6': "So the more people trade your token, the more you make.",
+ 'launch7': "Your token. Your pool. Your share.",
+ 'launch8': "That's launching on Argent.",
+})
