@@ -5,7 +5,7 @@ I = json.load(open(src.replace('.mp4', '.json'))); B = {k: v for k, v in I['beat
 MUSIC = os.path.expanduser('~/kalqix-avail/public/audio/masking-the-masters_mixkit-552.mp3')      # Mixkit licence: free to use, no credit needed
 BED = {'trade': 24.24, 'earn': 72.73, 'launch': 121.2, 'different': 48.48}[f]                       # where each film enters the track (bar lines at 99 bpm)
 POST = {'trade': 5.65, 'earn': 1.55, 'launch': 1.55, 'different': 10.62}[f]
-BEDW = {'different': H + '/vo2/d3/bed.wav', 'trade': H + '/vo2/d3/bed_trade.wav'}.get(f)      # a bed already cut to this film's hits (vo2/d3/bed.py)
+BEDW = {'different': H + '/vo2/d3/bed.wav', 'trade': H + '/vo2/d3/soft_a.wav'}.get(f); BEDW = os.environ.get('BEDF') or BEDW      # a bed already cut to this film's hits (vo2/d3/bed.py)
 LIFT = 'lutyuv=y=clip(val+2\\,16\\,235):v=val+1'      # gives back the 3 levels the frame conversion loses in the darks
 inp, fl = [], []
 for i, (k, (a, b)) in enumerate(B.items()): inp += ['-i', f'{H}/vo2/cut/{k}.wav']; fl.append(f'[{i}:a]aresample=48000,adelay={round(a * 1000)}:all=1[a{i}]')
