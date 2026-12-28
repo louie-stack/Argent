@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Argent · Liquidity for Litecoin, on LitVM</title>
-<meta name="description" content="Argent is the liquidity hub on LitVM. Trade tokens, earn from pools and launch your own, all from your own wallet.">
+<meta name="description" content="Trade, earn and launch on Argent, LitVM's native DEX and liquidity hub. Built on LitVM for the Litecoin community.">
 <meta name="theme-color" content="#20252c">
-<meta property="og:title" content="Argent · Set your Litecoin in motion">
+<meta property="og:title" content="Argent · Your Litecoin can do more">
 <meta property="og:description" content="The liquidity hub on LitVM. Trade, earn and launch from one place.">
 <meta property="og:image" content="https://argent-chi.vercel.app/img/og.jpg">
 <meta property="og:type" content="website">
@@ -26,7 +26,7 @@
 <header class="nav" id="nav">
   <a class="nav__brand" href="#top" aria-label="Argent home"><img src="img/mark.svg" alt=""><span>Argent</span></a>
   <nav class="nav__links" aria-label="Sections">
-    <a href="#swap">Swap</a><a href="#use">What you can do</a><a href="#tokens">Tokens</a><a href="#team">Team</a><a href="https://testnetargentdex.com/docs">Docs</a>
+    <a href="#litecoin">Your Litecoin</a><a href="#use">What you can do</a><a href="#different">Why Argent</a><a href="#tokens">Tokens</a><a href="#team">Team</a><a href="https://testnetargentdex.com/docs">Docs</a>
   </nav>
   <div class="nav__end">
     <span class="nav__net"><i></i>LitVM testnet</span>
@@ -35,7 +35,7 @@
   </div>
 </header>
 <div class="sheet" id="sheet" aria-hidden="true">
-  <a href="#swap">Swap</a><a href="#use">What you can do</a><a href="#tokens">Tokens</a><a href="#team">Team</a><a href="https://testnetargentdex.com/docs">Docs</a>
+  <a href="#litecoin">Your Litecoin</a><a href="#use">What you can do</a><a href="#different">Why Argent</a><a href="#tokens">Tokens</a><a href="#team">Team</a><a href="https://testnetargentdex.com/docs">Docs</a>
   <a class="pill pill--ink" href="https://testnetargentdex.com/">Open testnet app <b class="pill__dot"></b></a>
 </div>
 
@@ -43,74 +43,51 @@
 
 <main id="top">
 
-  <!-- HERO: coins float free in the liquid; one of them is about to fall -->
+  <!-- HERO: the box of coins. One of them is about to fall out -->
   <section class="hero" id="hero">
     <div class="bd" aria-hidden="true"></div>
-    <canvas id="coins" aria-hidden="true"></canvas>
-    <div class="hero__slot" data-coin="hero" aria-hidden="true"></div>
+    <div class="hero__frame" aria-hidden="true">
+      <canvas id="coins"></canvas>
+      <div class="hero__slot"></div>
+      <div class="marks"><i></i><i></i><i></i><i></i></div>
+    </div>
     <div class="hero__row">
-      <h1 class="hero__title">Set your Litecoin<br>in motion.</h1>
+      <h1 class="hero__title">Your Litecoin<br>can do more.</h1>
       <div class="hero__side">
-        <p class="hero__lede">Argent is the liquidity hub on LitVM. Trade tokens, earn from pools and launch your own, all from your own wallet.</p>
+        <p class="hero__lede"><b>Built on LitVM for the Litecoin community.</b> Trade, earn and launch on Argent, LitVM's native DEX and liquidity hub.</p>
         <div class="hero__cta">
-          <a class="pill pill--ink" href="#swap">Try a swap <b class="pill__dot"></b></a>
+          <button class="pill pill--ink" data-film="trade">See how a swap works <b class="pill__dot pill__dot--play"></b></button>
           <a class="pill pill--ghost" href="https://testnetargentdex.com/">Open testnet app</a>
         </div>
+        <p class="hero__note">Free test tokens. No real Litecoin required.</p>
       </div>
     </div>
   </section>
 
-  <!-- THE COIN LANDS -->
+  <!-- THE COIN LANDS, and stays -->
   <section class="supply" id="supply">
     <div class="bd" aria-hidden="true"><i class="lt" data-drift="10"></i></div>
     <div class="ratio">
       <div class="ratio__side"><p class="ratio__k">Litecoin supply</p><p class="ratio__n">84,000,000</p></div>
       <div class="ratio__mid" data-coin="supply"></div>
       <div class="ratio__side ratio__side--r"><p class="ratio__k">ARG supply</p><p class="ratio__n">84,000,000,000</p></div>
-      <canvas class="water" data-water="supply" aria-hidden="true"></canvas>
     </div>
     <h2 class="h2 supply__h">A thousand ARG<br>for every Litecoin.</h2>
     <p class="supply__p"><b>ARG is Argent's own token.</b> Its supply is a nod to Litecoin's, times a thousand. It was minted once and no more can ever be made.</p>
   </section>
 
-  <!-- WHY ARGENT: the coin skips across -->
-  <section class="story" id="story">
-    <div class="story__pin">
-      <div class="bd" aria-hidden="true"></div>
-      <h2 class="h2">Fifteen years of Litecoin.<br>Now with a market of its own.</h2>
-      <div class="skip">
-        <canvas class="water" data-water="skip" aria-hidden="true"></canvas>
-        <div class="skip__path" data-coin="skip" aria-hidden="true"></div>
-        <ol class="chain" id="chain">
-          <li><video class="ic" data-media="chain_ltc" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><b>Litecoin</b><p>Silver to Bitcoin's gold, trusted since 2011.</p></li>
-          <li><video class="ic" data-media="chain_litvm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><b>LitVM</b><p>Gives Litecoin a place to run apps.</p></li>
-          <li><video class="ic" data-media="chain_argent" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><b>Argent</b><p>The market where those apps and tokens trade.</p></li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRACTICE SWAP -->
-  <section class="try wrap" id="swap">
-    <div class="bd" aria-hidden="true"><i class="lt" data-drift="14"></i></div>
-    <div class="try__txt">
-      <h2 class="h2">See how<br>a swap works.</h2>
-      <p class="p">You give one token and get another, straight from a pool that other people keep topped up. Have a go. There is no wallet to connect.</p>
-      <div class="pool" data-pool aria-hidden="true"><canvas class="water" data-water="swap"></canvas></div>
-    </div>
-    <div class="play" id="play">
-      <div class="play__field">
-        <div class="pf__k"><label for="pRange">You give</label><span>Balance <b id="pBalL">100</b></span></div>
-        <div class="pf__v"><output id="pIn">10</output><em class="chip" id="chipA"><img src="img/zkltc.svg" alt="">zkLTC</em></div>
-        <input type="range" id="pRange" min="0" max="100" step="1" value="10" aria-label="Amount of zkLTC to give">
-      </div>
-      <div class="play__flip" aria-hidden="true"><div class="flip" id="flip"><img src="img/zkltc.svg" alt=""><img src="img/usdc.svg" alt=""></div></div>
-      <div class="play__field">
-        <div class="pf__k"><span>You get</span><span>Balance <b id="pBalU">0.00</b></span></div>
-        <div class="pf__v"><output id="pOut">0</output><em class="chip"><img src="img/usdc.svg" alt="">USDC</em></div>
-      </div>
-      <button class="play__btn" id="pSwap">Swap</button>
-      <div class="play__foot"><p id="pDone" aria-live="polite">zkLTC is Litecoin on LitVM. Example price, practice tokens.</p><button class="pw__reset" id="pReset" hidden>Start over</button></div>
+  <!-- LITECOIN, LITVM, ARGENT -->
+  <section class="story wrap" id="story">
+    <div class="bd" aria-hidden="true"></div>
+    <h2 class="h2">Fifteen years of Litecoin.<br>Now with a market of its own.</h2>
+    <ol class="chain" id="chain">
+      <li><video class="ic" data-media="chain_ltc" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><b>Litecoin</b><p>Silver to Bitcoin's gold, trusted since 2011.</p></li>
+      <li><video class="ic" data-media="chain_litvm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><b>LitVM</b><p>Gives Litecoin a place to run apps.</p></li>
+      <li><video class="ic" data-media="chain_argent" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><b>Argent</b><p>The market where those apps and tokens trade.</p></li>
+    </ol>
+    <div class="ltcq" id="litecoin">
+      <h3>Do I need to move my Litecoin?</h3>
+      <p><b>Not to try it.</b> The testnet app runs on free test tokens and never touches your LTC. When LitVM mainnet is live, you choose how much to bring across, if any. It arrives as zkLTC, which is Litecoin you can use on LitVM.</p>
     </div>
   </section>
 
@@ -128,22 +105,6 @@
     </div>
   </section>
 
-  <!-- TOKENS: sideways -->
-  <section class="tokens" id="tokens">
-    <div class="tokens__pin">
-      <div class="bd" aria-hidden="true"></div>
-      <h2 class="h2">Every token<br>has one job.</h2>
-      <div class="tokens__win"><ol class="tokens__row" id="tokRow">
-        <li class="tk" data-k="ltc"><div class="tk__coin" data-tok="ltc"></div><span class="tk__link"><b>Bring it across</b></span><div class="tk__txt"><h3>LTC</h3><p class="tk__job">The Litecoin you already own.</p><p class="tk__p">It stays on Litecoin, in your wallet, until you decide to bring some over.</p></div></li>
-        <li class="tk" data-k="zkltc"><div class="tk__coin" data-tok="zkltc"></div><span class="tk__link"><b>Supply a pool</b></span><div class="tk__txt"><h3>zkLTC</h3><p class="tk__job">Litecoin you can use on LitVM.</p><p class="tk__p">Bring LTC across and it arrives as zkLTC. This is what you trade and supply with.</p></div></li>
-        <li class="tk" data-k="arg"><div class="tk__coin" data-tok="arg"></div><span class="tk__link"><b>Lock it</b></span><div class="tk__txt"><h3>ARG</h3><p class="tk__job">What pools pay out.</p><p class="tk__p">Argent's own token. Supply a busy pool and you earn it on top of trading fees.</p></div></li>
-        <li class="tk" data-k="vearg"><div class="tk__coin" data-tok="vearg"></div><span class="tk__link"><b>Get paid in</b></span><div class="tk__txt"><h3>veARG</h3><p class="tk__job">ARG, locked to earn.</p><p class="tk__p">Lock ARG for six months and it becomes veARG, which earns a share of fees from every pool.</p></div></li>
-        <li class="tk" data-k="litvm"><div class="tk__coin" data-tok="litvm"></div><div class="tk__txt"><h3>LITVM</h3><p class="tk__job">The network's own token.</p><p class="tk__p">LitVM is the chain underneath. On Argent, LITVM is one of the ways veARG can pay you.</p></div></li>
-      </ol></div>
-      <div class="tokens__bar" aria-hidden="true"><i id="tokBar"></i></div>
-    </div>
-  </section>
-
   <!-- THE FILM -->
   <section class="diff wrap" id="different">
     <div class="bd" aria-hidden="true"></div>
@@ -154,6 +115,19 @@
       <li><button data-film="different" data-at="native"><b>Fees stay on LitVM</b><span>They go back to the people using Argent, not to another chain.</span></button></li>
       <li><button data-film="different" data-at="machine"><b>A buyer that never sells</b><span>The ARGENT Machine spends its earnings on ARG and locks it.</span></button></li>
     </ul>
+  </section>
+
+  <!-- TOKENS: one screen -->
+  <section class="tokens wrap" id="tokens">
+    <div class="bd" aria-hidden="true"></div>
+    <h2 class="h2">Every token<br>has one job.</h2>
+    <ol class="tokens__row">
+      <li class="tk"><div class="tk__coin" data-tok="ltc"></div><span class="tk__link"><b>Bring it across</b></span><div class="tk__txt"><h3>LTC</h3><p class="tk__job">The Litecoin you already own.</p><p class="tk__p">It stays in your wallet until you bring some over.</p></div></li>
+      <li class="tk"><div class="tk__coin" data-tok="zkltc"></div><span class="tk__link"><b>Supply a pool</b></span><div class="tk__txt"><h3>zkLTC</h3><p class="tk__job">Litecoin you can use on LitVM.</p><p class="tk__p">This is what you trade and supply with.</p></div></li>
+      <li class="tk"><div class="tk__coin" data-tok="arg"></div><span class="tk__link"><b>Lock it</b></span><div class="tk__txt"><h3>ARG</h3><p class="tk__job">What pools pay out.</p><p class="tk__p">The busiest pools earn it on top of trading fees.</p></div></li>
+      <li class="tk"><div class="tk__coin" data-tok="vearg"></div><span class="tk__link"><b>Get paid in</b></span><div class="tk__txt"><h3>veARG</h3><p class="tk__job">ARG, locked to earn.</p><p class="tk__p">Lock for six months for a share of fees from every pool.</p></div></li>
+      <li class="tk"><div class="tk__coin" data-tok="litvm"></div><div class="tk__txt"><h3>LITVM</h3><p class="tk__job">The network's own token.</p><p class="tk__p">One of the ways veARG can pay you.</p></div></li>
+    </ol>
   </section>
 
   <!-- TEAM: trace it -->
@@ -178,7 +152,6 @@
       <h2 class="h2">New to<br>all this?</h2>
       <div class="faq__list">
         <details><summary>What is a DEX?</summary><p>A decentralised exchange. Instead of a company matching buyers and sellers, you trade with pools of tokens that other people supply. You connect your own wallet and your tokens stay in it until you trade.</p></details>
-        <details><summary>Do I need to move my Litecoin?</summary><p>Not to look around. The swap on this page and the testnet app never touch your LTC. When LitVM mainnet is live, using Argent will mean bringing some LTC across, where it becomes zkLTC. How much, if any, is up to you.</p></details>
         <details><summary>What does providing liquidity mean?</summary><p>You put two tokens into a pool so others can trade against them, and you earn a share of the fees. Prices move while your tokens are in the pool, so what you take out can differ from what you put in.</p></details>
         <details><summary>Can I get my ARG back after locking it?</summary><p>Yes. Stop renewing the lock, and once the time left on it runs out you can withdraw your ARG. There is no exit penalty. Renew within 30 days and it keeps earning instead.</p></details>
       </div>
@@ -189,9 +162,8 @@
   <section class="end" id="end">
     <div class="end__band">
       <div class="end__blue" aria-hidden="true"></div>
-      <canvas class="water" data-water="end" aria-hidden="true"></canvas>
+      <i class="end__rays" aria-hidden="true"></i>
       <div class="end__in">
-        <div class="end__drop" aria-hidden="true"><div class="end__coin" data-coin="end"></div></div>
         <h2 class="end__title">Now try it on testnet.</h2>
         <p class="end__p">The full app, with free test tokens.</p>
         <div class="hero__cta"><a class="pill pill--light" href="https://testnetargentdex.com/">Open testnet app <b class="pill__dot"></b></a><a class="pill pill--ghost-inv" href="https://testnetargentdex.com/docs">Read the docs</a></div>

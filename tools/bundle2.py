@@ -23,7 +23,7 @@ html = re.sub(r'<script src="([^"]+)"></script>', js, html)
 # modules: each embedded once as a data URI, wired together with an import map (no nesting)
 import json
 fix = lambda t: (t.replace('"./three.core.min.js"', '"argent:three-core"').replace("'./three.module.min.js'", "'argent:three'")
-                  .replace("'../vendor/three.module.min.js'", "'argent:three'").replace("'./studio.js'", "'argent:studio'")
+                  .replace("'../vendor/three.module.min.js'", "'argent:three'").replace("'./studio.js'", "'argent:studio'").replace("'./coins.js'", "'argent:coins'")
                   .replace("'../vendor/RoundedBoxGeometry.js'", "'argent:rbox'")
                   .replace("'./set.js'", "'argent:set'").replace("'../vendor/SVGLoader.js'", "'argent:svgloader'"))
 # round 7: studio/set/scenes (real-time 3D) are no longer loaded by the page, so they stay out of the bundle

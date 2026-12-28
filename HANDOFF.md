@@ -1,22 +1,31 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Louie has not given notes on rounds 10 and 11 yet.** Ask for them, discuss first, then build.
-2. Questions he still has to answer:
-   - Do the film voice and music sound right? Nobody has listened to them: they were only checked by transcript and level meter.
-   - Does "Set your Litecoin in motion." work as the headline, or should it say "liquidity" outright?
-   - Is $850M+ (DefiLlama) the right team figure? He needs to click defillama.com/protocol/giga once; it blocks our automated check.
-   - Is @Argent_DEX the right X account? (x.com also refuses our automated check.)
-   - Can Argent confirm the zkLTC and LITVM descriptions, and send a vector logo?
+1. **Louie has not reviewed round 12 (2026-12-28 afternoon) yet.** Get his notes, discuss first, then build.
+2. Questions still open:
+   - Do the film voice and music sound right? They were only checked by transcript and level meter.
+   - Tell Argent why the practice swap they asked for became a film button (see round 12), when the new version is sent.
+   - $850M+ (DefiLlama): click defillama.com/protocol/giga once, it blocks our automated check.
+   - Is @Argent_DEX the right X account? Can Argent confirm the zkLTC and LITVM descriptions, say plainly why veARG exists, and send a vector logo?
 3. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and play the films there.
-- Later idea, not started: a small toolkit for Argent (coin states, style guidelines).
+- Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-28, round 11, built unattended)
-- **Rounds 10 and 11 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+## Where we left off (2026-12-28, round 12)
+- **Rounds 10, 11 and 12 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
 - To view: double-click `~/Desktop/Argent Homepage v2.html` (films inside it are 720p; the site serves 1080p),
   or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
-- Untracked, on this computer only: `gen/r9/` (round 9 page backup), `gen/tok/` (token coin sources). Ignored by git: `gen/film/tex/`
-  (3072px coin faces), narration wavs in `gen/film/vo2/`.
+- Untracked, on this computer only: `gen/r9/` (round 9 page backup), `gen/r11/` (page files before round 12), `gen/tok/` (token coin sources).
+  Ignored by git: `gen/film/tex/`, narration wavs in `gen/film/vo2/`.
+
+## Round 12: the page now (this replaces the page order described under round 10)
+Boxed hero -> A thousand ARG -> Fifteen years (three icons) + "Do I need to move my Litecoin?" -> Three ways -> What makes Argent different ->
+Every token has one job (one screen) -> Trace it -> FAQ (3 questions) -> testnet. About 9 screens tall, was about 15.6.
+- **Hero**: coins back in the rounded box (round 9 look), headline "Your Litecoin can do more.", buttons "See how a swap works" (Trade film) and
+  "Open testnet app". The menu bar is clear at the top and turns to glass on scroll.
+- **The falling coin is one of the box's coins**: coin 0 in `coins.js` is simulated with the rest but drawn by `coin3d.js` (`window.__runner`),
+  so it can leave the box. It lands in the supply section and stays there. Under 900px the hero words fade as it passes.
+- **Removed**: practice swap section, all waterlines, the skipping coin, the coin at the end, the sideways token scroll.
+- Checks: `tools/func12.js` (replaces func10), `tools/seams.js` ("end" is a known false reading), `tools/health10.js`, `tools/og.js` (share image).
 
 ## Round 11: what changed
 - **All four explainer films rebuilt** (Trade 45 s, Earn 41 s, Launch 30 s, Different 55 s): new scenes, app-style panels with a cursor,

@@ -1,19 +1,12 @@
 // Hero: a dense cloud of struck coins (silver, black chrome, azure) that drift, tumble and shove each other; the cursor ploughs through.
 import * as THREE from '../vendor/three.module.min.js';
 
-export function initCoins(canvas, opts = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(innerWidth < 760 ? Math.min(devicePixelRatio, 1.75) : 1.75);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
+// the room the coins are lit by (coin3d.js uses it too, so the coin that falls out is lit exactly like the others)
+export function studioEnv(renderer, dark) {
   // bright product studio: a pale room with one huge softbox above and two dark flags, so silver still
   // gets crisp banding while the whole scene reads light and airy
   // the dark theme uses the same room with the walls dimmed to slate, so the silver keeps its shape and glows
-  const makeEnv = dark => {
+  
   const studio = new THREE.Scene(); studio.background = new THREE.Color(dark ? '#4a525f' : '#b9c0cb');
   const box = (w, h, x, y, z, ry, rx, I, col = 0xffffff) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(I), side: THREE.DoubleSide }));
@@ -26,13 +19,22 @@ export function initCoins(canvas, opts = {}) {
   box(16, 4, 0, -1, 9, Math.PI, 0, dark ? 1.1 : 1.6);
   box(24, 8, 0, -8, 0, 0, -Math.PI / 2, dark ? .18 : .45);
   box(3, 3, 6, 6, -8, 0, 0, 2.2, 0x8fa6ff);
-  return pmrem.fromScene(studio, 0.02).texture;
-  };
+  return new THREE.PMREMGenerator(renderer).fromScene(studio, 0.02).texture;
+  }
+
+export function initCoins(canvas, opts = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(innerWidth < 760 ? Math.min(devicePixelRatio, 1.75) : 1.75);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
   const envs = {};
 
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
   // the medium: far coins sink into a faint blue-black haze
-  scene.fog = new THREE.FogExp2(new THREE.Color('#dfe4ec'), 0.02);
+  scene.fog = new THREE.FogExp2(new THREE.Color('#dfe4ec'), 0.015);
   // suspended particles: fine specks and a few soft out-of-focus motes drifting through the light
   const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(220,228,255,.55)'); r.addColorStop(1, 'rgba(220,228,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
   const mkDust = (n, size, op, zr) => { const g = new THREE.BufferGeometry(), a = new Float32Array(n * 3), sd = new Float32Array(n); for (let i = 0; i < n; i++) { a[i * 3] = (Math.random() * 2 - 1) * 16; a[i * 3 + 1] = (Math.random() * 2 - 1) * 9; a[i * 3 + 2] = zr[0] + Math.random() * (zr[1] - zr[0]); sd[i] = Math.random() * 100; } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.userData.seed = sd; g.userData.base = a.slice(); const m = new THREE.PointsMaterial({ size, map: dotTex, transparent: true, opacity: op, depthWrite: false, blending: THREE.NormalBlending, sizeAttenuation: true, fog: false }); const pts = new THREE.Points(g, m); scene.add(pts); return pts; };
@@ -59,7 +61,8 @@ export function initCoins(canvas, opts = {}) {
   const P = [], V = [], Hm = [], Q = [], W = [], tint = [];
   const SILVER = new THREE.Color('#e8ebf0'), SABLE = new THREE.Color('#2a2e36'), AZURE = new THREE.Color('#3f5fff');
   const SABLES = { light: '#2a2e36', dark: '#454c58' };
-  let floorY = -6; const slot = { x: 0, y: 0, r: 0 };
+  // coin 0 is the runner: it drifts and bumps like the rest, but coin3d.js draws it, so it can fall out of the box when you scroll
+  const slot = { x: 0, y: 0 }, RZ = 4.2, run = window.__runner = { canvas, u: .5, v: .5, r: 0, q: new THREE.Quaternion(), on: 0 };
   let halfW = 10, halfH = 6, w = 1, h = 1;
   const D = 30; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -71,20 +74,21 @@ export function initCoins(canvas, opts = {}) {
     P.length = V.length = Hm.length = Q.length = W.length = tint.length = 0;
     seed = 7;
     const area = halfW * halfH * 4;
-    N = Math.min(120, Math.max(30, Math.round(area / (R * R * 2.7))));
+    N = Math.min(110, Math.max(36, Math.round(area / (R * R * 2.6))));
     for (let i = 0; i < N; i++) {
       let hm, best = null, bestD = -1;
       for (let tries = 0; tries < 60; tries++) {
-        const z = rnd() * 17 - 13, f = (D - z) / D; hm = new THREE.Vector3((rnd() * 2 - 1) * halfW * 1.1 * f, (floorY + R + (halfH * 1.12 - floorY - R) * rnd()) * f, z);
-        const sx = hm.x / f, sy = hm.y / f; if (slot.r && Math.hypot(sx - slot.x, sy - slot.y) < slot.r + R * 1.15 / f) continue;
+        if (!i) { const f = (D - RZ) / D; best = new THREE.Vector3(slot.x * f, slot.y * f, RZ); break; }
+        hm = new THREE.Vector3((rnd() * 2 - 1) * halfW * 1.12, (rnd() * 2 - 1) * halfH * 1.15, (rnd() * 2 - 1) * 5 - 1.6);
+        if (hm.z > 1 && Math.hypot(hm.x - Hm[0].x, hm.y - Hm[0].y) < R * 3) continue;
         let md = 1e9; for (const o of Hm) md = Math.min(md, o.distanceTo(hm));
         if (md > bestD) { bestD = md; best = hm; }
         if (md >= R * 2.3) break;
       }
       if (!best) continue; hm = best; Hm.push(hm); P.push(hm.clone()); V.push(new THREE.Vector3());
-      const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - .5) * 2.6, (rnd() - .5) * 2.6, rnd() * 6.28)); Q.push(qq);
+      const qq = new THREE.Quaternion().setFromEuler(i ? new THREE.Euler((rnd() - .5) * 2.6, (rnd() - .5) * 2.6, rnd() * 6.28) : new THREE.Euler(-.42, .6, .35)); Q.push(qq);
       W.push(new THREE.Vector3((rnd() - .5) * .5, (rnd() - .5) * .5, (rnd() - .5) * .3));
-      const k = rnd(); tint.push(k < .2 ? AZURE : k < .45 ? SABLE : SILVER);
+      const k = i ? rnd() : 1; tint.push(k < .2 ? AZURE : k < .45 ? SABLE : SILVER);
     }
     N = Hm.length;
     mesh = new THREE.InstancedMesh(geo, [side, face, back], N);
@@ -96,8 +100,8 @@ export function initCoins(canvas, opts = {}) {
 
   function theme() {
     const k = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', dark = k === 'dark';
-    scene.environment = envs[k] || (envs[k] = makeEnv(dark));
-    scene.fog.color.set(dark ? '#2a313b' : '#dfe4ec'); SABLE.set(SABLES[k]);
+    scene.environment = envs[k] || (envs[k] = studioEnv(renderer, dark));
+    scene.fog.color.set(dark ? '#343a44' : '#dfe4ec'); SABLE.set(SABLES[k]);
     dustFine.material.opacity = dark ? .4 : .9; dustSoft.material.opacity = dark ? .12 : .35;
     if (mesh) { for (let i = 0; i < N; i++) mesh.setColorAt(i, tint[i]); mesh.instanceColor.needsUpdate = true; }
   }
@@ -107,10 +111,7 @@ export function initCoins(canvas, opts = {}) {
     const r = canvas.getBoundingClientRect(); w = r.width; h = r.height;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * D; halfW = halfH * camera.aspect;
-    // the headline row sets the floor of the liquid; the falling coin's place is kept clear
-    const row = document.querySelector('.hero__row'), sl = document.querySelector('.hero__slot'), toY = y => halfH - (y - r.top) / h * 2 * halfH;
-    floorY = row ? toY(row.getBoundingClientRect().top) : -halfH;
-    if (sl) { const q = sl.getBoundingClientRect(); slot.x = ((q.left + q.width / 2 - r.left) / w * 2 - 1) * halfW; slot.y = toY(q.top + q.height / 2); slot.r = q.height / h * halfH * 1.04; }
+    const sl = document.querySelector('.hero__slot').getBoundingClientRect(); slot.x = ((sl.left - r.left) / w * 2 - 1) * halfW; slot.y = (1 - (sl.top - r.top) / h * 2) * halfH;
     build();
   }
 
@@ -171,7 +172,7 @@ export function initCoins(canvas, opts = {}) {
       const fy = Math.sin(p.x * .18 - t * .19) * .8 + Math.cos(p.z * .25 + t * .13) * .4;
       const fz = Math.sin(p.x * .2 + p.y * .2 + t * .15) * .6;
       // buoyancy: each coin floats back toward its depth and place, very softly
-      const hy = hm.y + Math.sin(t * .35 + i * 1.7) * .35 + sp * 9 * (1 + (hm.z + 6) * .06);
+      const hy = hm.y + Math.sin(t * .35 + i * 1.7) * .35 + (i ? sp : 0) * 9 * (1 + (hm.z + 6) * .06);
       v.x += ((hm.x - p.x) * .28 + fx * .55) * dt; v.y += ((hy - p.y) * .28 + fy * .55) * dt; v.z += ((hm.z - p.z) * .28 + fz * .4) * dt;
       // the hand in the water: the cursor drags the liquid with it and leaves a swirling wake
       d.subVectors(p, mW); d.z *= .4; const dist = d.length() || 1e-4;
@@ -183,9 +184,6 @@ export function initCoins(canvas, opts = {}) {
         v.addScaledVector(d.divideScalar(dist), f2 * 2.2 * dt);
         W[i].x += -mV.y * f2 * .02 * dt * 8; W[i].y += mV.x * f2 * .02 * dt * 8; W[i].z += speed * f2 * .004 * (i % 2 ? 1 : -1);
       }
-      const fz_ = (D - p.z) / D, qx = p.x / fz_ - slot.x, qy = p.y / fz_ - slot.y, ql = Math.hypot(qx, qy) || 1e-4, need = slot.r + R * 1.1 / fz_;
-      if (slot.r && ql < need && sp < .5) { const k = (need - ql) * 5 * dt; v.x += qx / ql * k; v.y += qy / ql * k; }
-      const low = floorY * fz_ + R * .9; if (p.y < low && sp < .05) v.y += (low - p.y) * 4 * dt;
       // viscosity: heavy drag, so everything glides and settles slowly
       v.multiplyScalar(Math.pow(.42, dt)); if (v.length() > 6) v.setLength(6); p.addScaledVector(v, dt);
       // slow-motion tumble that lingers
@@ -200,6 +198,7 @@ export function initCoins(canvas, opts = {}) {
       const li = eo((intro * 1.6 - Math.hypot(hm.x / halfW, hm.y / halfH) * .45) / 1);
       pos.set(p.x, p.y - (1 - li) * 4, p.z - (1 - li) * 22);
       sc.setScalar(li < .001 ? .001 : .5 + .5 * li);
+      if (!i) { const f = (D - pos.z) / D; run.u = pos.x / f / halfW / 2 + .5; run.v = .5 - pos.y / f / halfH / 2; run.r = R / f / halfH / 2 * sc.x; run.q.copy(Q[0]); run.on = li; sc.setScalar(1e-4); }
       m4.compose(pos, Q[i], sc); mesh.setMatrixAt(i, m4);
     }
     // drift the particles with the same current, plus a slow rise

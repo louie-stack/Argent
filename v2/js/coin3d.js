@@ -1,8 +1,8 @@
 // The struck coins, drawn in one fixed overlay.
-// 1. The travelling ARG coin: floats in the hero, falls out of the liquid, lands on the waterline between the two supplies,
-//    skips across Litecoin, LitVM and Argent, and drops in once more at the end of the page.
-// 2. The token family (LTC, zkLTC, ARG, veARG, LITVM): one coin per [data-tok] anchor, turning as the row slides sideways.
+// 1. The ARG coin: one of the coins in the hero box (coins.js moves it) until you scroll, then it falls out and lands between the two supplies.
+// 2. The token family (LTC, zkLTC, ARG, veARG, LITVM): one coin per [data-tok] anchor.
 import * as THREE from '../vendor/three.module.min.js';
+import { studioEnv } from './coins.js';
 
 export function initCoin3d(canvas) {
   const $ = s => document.querySelector(s);
@@ -36,6 +36,10 @@ export function initCoin3d(canvas) {
   const mk = (f, b, c = SILVER) => new THREE.Mesh(geo, [side(c), face(f, c), face(b, c)]);
 
   const coin = mk(argF, argB); coin.visible = false; scene.add(coin);
+  // same room, same haze and same proportions as the coins in the box
+  const room = studioEnv(renderer, true); coin.geometry = geo.clone(); coin.geometry.scale(1, 1, 1.34);
+  coin.material.forEach((m, i) => { m.envMap = room; m.envMapIntensity = 1.15; m.color.set('#e8ebf0'); if (i) { m.normalScale.set(1.15, 1.15); m.clearcoat = .3; m.clearcoatRoughness = .2; } });
+  scene.fog = new THREE.FogExp2('#343a44', 0);
 
   // ---- token family (built when the section comes near, so the first load stays light) ----
   const toks = [...document.querySelectorAll('[data-tok]')].map(el => ({ el, k: el.dataset.tok, g: null }));
@@ -62,46 +66,13 @@ export function initCoin3d(canvas) {
       }
       t.g = g; scene.add(g);
     }
-    for (const k of ['give', 'get']) {
-      const f = k === 'give' ? 'zkltc' : 'usdc', from = toks.find(o => o.k === f), tx = from ? null : [F(`img/tok_${f}_n.webp`), F(`img/tok_${f}_r.webp`)];
-      const g = new THREE.Group(), m = from ? new THREE.Mesh(geo, from.g.children[0].material.map(q => q.clone())) : mk(tx, tx);
-      m.material.forEach(q => { q.transparent = true; }); g.add(m); g.visible = false; scene.add(g); pool[k] = g;
-    }
-  }
-  // the practice pool: press Swap and the coin you give dives in, the coin you get comes up
-  const poolEl = $('[data-pool]'), pool = { give: null, get: null, amt: .1, t0: -1, up: false, live: false, ready: 1, full: true, a: .1, r: 1, hit: 0 };
-  addEventListener('argent:swap', ({ detail: { k, v } }) => {
-    if (k === 'amount') { if (v >= 0) pool.amt = v; pool.full = v >= 0; if (pool.t0 >= 0 && pool.live) { pool.live = false; pool.up = true; pool.t0 = -1; pool.ready = 0; } }
-    else if (k === 'swap') { pool.t0 = t; pool.live = true; pool.hit = 0; }
-    else { pool.t0 = -1; pool.live = false; pool.up = false; pool.ready = 0; }
-  });
-  function swapCoins() {
-    if (!pool.give) return;
-    const r = poolEl.getBoundingClientRect(), vis = r.bottom > -60 && r.top < vh + 60; pool.give.visible = pool.get.visible = vis; if (!vis) return;
-    const line = r.top + r.height * .76, R = Math.min(r.height * .33, r.width * .18), gx = r.left + r.width * (vw < 760 ? .27 : .22), ox = r.left + r.width * (vw < 760 ? .73 : .62);
-    pool.a += (pool.amt - pool.a) * .12; pool.ready += (1 - pool.ready) * .07; pool.r += ((pool.up ? 1 : 0) - pool.r) * .06;
-    const fade = (g, a) => { g.children[0].material.forEach(q => { q.opacity = a; }); g.visible = a > .01; };
-    const s = still ? 9 : pool.live ? t - pool.t0 : -1, size = R * (.8 + .2 * pool.a), rest = line - R * 1.24 + Math.sin(t * 1.1) * 5, deep = line + R * .42;
-    // give
-    if (s >= 0) {
-      const k = cl(s / .62), y = k < 1 ? rest - Math.sin(Math.PI * Math.min(1, k * 1.25)) * R * .3 + (line - rest) * k * k * k : L(line, deep + R * .8, 1 - Math.pow(1 - cl((s - .62) / .9), 3));
-      put(pool.give, gx + (ox - gx) * .16 * ss(k), y, size); pool.give.rotation.set(-k * k * 2.2 - .1, .35 + k * .5, k * .5); fade(pool.give, k < 1 ? 1 : 1 - ss((s - .62) / .8));
-      if (k > .92 && pool.hit < 1) { pool.hit = 1; splash('swap', gx + (ox - gx) * .16, 15); }
-    } else {
-      const e = pool.ready; put(pool.give, gx, rest - (1 - e) * R * .35, size); pool.give.rotation.set(-.08 + my * .22 - (1 - e) * .8, .3 + mx * .35 + Math.sin(t * .5) * .12 + pool.a * .8, -.05); fade(pool.give, pool.full ? ss(e * 1.15) : 0);
-    }
-    // get: waits half under the surface, then comes up and floats
-    const wait = line + R * .5 + Math.sin(t * .9 + 1) * 3, top = line - R * .66 + Math.sin(t * 1.2 + 1) * 4;
-    let u = pool.up ? 1 : Math.max(0, pool.r < .02 ? 0 : pool.r), spin = 0, y;
-    if (s >= 0) { const dip = pool.up ? Math.sin(Math.PI * cl((s - .3) / .6)) * .8 : 0, k = cl((s - .78) / 1.05), o = 1 - Math.pow(1 - k, 3) * Math.cos(k * 5.2); u = pool.up ? 1 - dip : o; spin = (1 - Math.pow(1 - k, 3)) * TAU; if (k > .12 && pool.hit < 2) { pool.hit = 2; splash('swap', ox, -13); } }
-    y = L(wait, top, u); put(pool.get, ox, y, R); pool.get.rotation.set(-.1 - (1 - u) * .35 + my * .22, -.28 + mx * .35 + Math.sin(t * .45) * .12 + spin, .05); fade(pool.get, 1);
   }
   // prepared in quiet moments after load, one texture a frame, so nothing hitches when the row arrives
   const tokSec = $('#tokens'), warm = [], dry = []; let warmed = false;
   async function prewarm() {
     if (warmed) return; warmed = true; mintTokens(); const seen = new Set();
     scene.traverse(o => [].concat(o.material || []).forEach(m => ['normalMap', 'roughnessMap'].forEach(k => m[k] && seen.add(m[k]))));
-    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); pool.give.visible = pool.get.visible = true; coin.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g), pool.give, pool.get);
+    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); coin.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g));
   }
   if (tokSec) { setTimeout(() => (window.requestIdleCallback || setTimeout)(prewarm), 2600); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { prewarm(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(tokSec); }
 
@@ -115,73 +86,24 @@ export function initCoin3d(canvas) {
   const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, ss = x => { x = cl(x); return x * x * (3 - 2 * x); }, L = (a, b, k) => a + (b - a) * k;
   const put = (o, x, y, r) => { o.position.set((x - vw / 2) * wpp, (vh / 2 - y) * wpp, 0); o.scale.setScalar(r * wpp); };
 
-  const A = { hero: $('[data-coin=hero]'), supply: $('[data-coin=supply]'), skip: $('[data-coin=skip]'), end: $('[data-coin=end]') };
-  const story = $('#story'), head = $('#story .h2'), stops = [...document.querySelectorAll('#chain li')];
-  let t = 0, last = performance.now(), landed = null, station = -1, endIn = false;
-  const splash = (name, x, v) => window.__water && window.__water[name] && window.__water[name].hit(x, v);
-  const TAU = Math.PI * 2, CLIP = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e3)];
-  renderer.clippingPlanes = CLIP;
-  let born = 0, turn = 0, since = 0;
+  const land = $('[data-coin=supply]'), TAU = Math.PI * 2, Qa = new THREE.Quaternion(), Qb = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(1, 0, 0);
+  let t = 0, last = performance.now(), turn = 0, since = 0, down = false, dip = 0, dv = 0;
 
-  // where the skipping coin is for a pin progress p: rests on a station, then arcs to the next
-  const HOPS = [[.12, .4], [.5, .78]];
-  function skipAt(p) {
-    let i = 0, u = 0; for (const [a, b] of HOPS) { if (p >= b) i++; else { u = cl((p - a) / (b - a)); break; } }
-    return { i, u };
-  }
-
-  function travel() {
-    const hr = A.hero.getBoundingClientRect(), sr = A.supply.getBoundingClientRect(), kr = A.skip.getBoundingClientRect(), er = A.end.getBoundingClientRect(), st = story.getBoundingClientRect();
-    const y0 = scrollY, small = vw < 760;
-    const sink = .16;                                       // how much of the coin sits below the waterline
-    const R1 = sr.height / 2, supY = sr.top + sr.height / 2, supX = sr.left + sr.width / 2;
-    const R2 = small ? 44 : Math.min(64, vh * .072), line = kr.top + kr.height;
-    const sx = i => { const n = 3, r = stops[i].getBoundingClientRect(); return small ? vw * (i * 2 + 1) / (n * 2) : r.left + Math.min(r.width * .5, stops[i].firstElementChild.offsetHeight * .5 - 14); };
-
-    // end of page
-    CLIP[0].constant = 1e3;   // parked: clips nothing
-    if (er.top < vh * 1.1) {
-      // surfaces out of the blue: hidden below the line (where the liquid is opaque), then floats
-      const R = er.height / 2, x = er.left + er.width / 2, y = er.top + er.height / 2, surf = er.top + er.height * .84;
-      const k = cl((vh * 1.02 - surf) / (vh * .4)), f = 1 - Math.pow(1 - k, 3);
-      CLIP[0].constant = -(vh / 2 - (surf + 52)) * wpp;
-      coin.visible = k > 0; put(coin, x, L(surf + R * 1.1, y, f) + Math.sin(t * 1.1) * 4 * f, R);
-      coin.rotation.set((1 - f) * 1.1 + my * .25 - .06, mx * .45 + Math.sin(t * .5) * .16 + (1 - f) * -2.4, (1 - f) * .5);
-      if (k > .1 && !endIn) { endIn = true; splash('end', x, -13); } else if (k <= 0) endIn = false;
-      return;
-    }
-    // the skip: from just before the pin until the section has gone
-    if (st.top < vh * .32) {
-      if (st.bottom < -100) { coin.visible = false; return; }
-      const into = 1 - cl(st.top / (vh * .32)), p = cl(-st.top / Math.max(1, st.height - vh)), { i, u } = skipAt(p);
-      const rest = line - R2 * (1 - sink * 2), room = Math.max(46, Math.min(150, rest - R2 - head.getBoundingClientRect().bottom - 14));
-      let x, y, k;
-      if (into < 1) {                                       // skims in from the left edge, like a skipped stone
-        k = into; x = L(-R2 * 2.5, sx(0), k); y = rest - Math.sin(Math.PI * (.35 + .65 * k)) * room; if (k > .97) land(0, x); else station = -1;
-      } else {
-        k = ss(u); x = i < 2 ? L(sx(i), sx(i + 1), k) : sx(2); y = rest - Math.sin(Math.PI * k) * room;
-        if (u <= .02 || i === 2) land(i, sx(i)); else if (u > .97) land(i + 1, sx(i + 1));
-        if (u <= .03 || u >= .97) y += Math.sin(t * 1.5) * 2.5;
-      }
-      coin.visible = true; put(coin, x, y, R2); coin.rotation.set(k * TAU + my * .2 - .05, mx * .35, 0);
-      return;
-    }
-    // hero, the fall, and the landing
-    const travelLen = Math.max(1, (sr.top + y0 + sr.height / 2) - vh * .52);
-    const k = cl(y0 / travelLen), fall = Math.pow(k, 2.2), sway = ss(k);
-    const hx = hr.left + hr.width / 2, hy = hr.top + y0 + hr.height / 2, R0 = hr.height / 2;
-    const bob = (1 - ss(k * 6)) * (1 - 0), x = L(hx, supX, sway) + Math.sin(t * .5) * 10 * bob;
-    const y = k < 1 ? L(hy + k * vh * .04, supY, fall) + Math.sin(t * .8) * 9 * bob : supY + Math.sin(t * 1.2) * 3;
-    born += ((window.__introGo ? 1 : 0) - born) * .05;
-    coin.visible = born > .02; put(coin, x, y + (1 - born) * 120, L(R0, R1, sway) * (.6 + .4 * born));
-    // tumbles as it falls, lands on the A, then shows its reverse while you read
-    turn += ((k >= .985 && t - since > 1.5 ? 1 : 0) - turn) * .045; const flip = ss(turn);
-    coin.rotation.set(-.3 * (1 - k) + (Math.sin(t * .4) * .08) * bob - fall * TAU * 2 * (k < 1 ? 1 : 0) - .08 + my * .25, .55 * (1 - sway) + Math.sin(t * .45) * .25 * bob + flip * Math.PI + mx * .35, .22 * (1 - sway));
-    if (k >= .985 && landed !== true) { landed = true; since = t; splash('supply', supX, 16); } else if (k < .9) landed = false;
-  }
-  function land(i, x) {
-    if (station === i) return; station = i; splash('skip', x, 11);
-    stops.forEach((s, n) => { s.classList.toggle('is-on', n <= i); s.classList.toggle('is-now', n === i); });
+  function travel(dt) {
+    const run = window.__runner, sr = land.getBoundingClientRect(); if (!run || !run.on || sr.bottom < -80) { coin.visible = false; return; }
+    const br = run.canvas.getBoundingClientRect(), R1 = sr.height / 2, supX = sr.left + sr.width / 2, supY = sr.top + R1;
+    const len = Math.max(1, supY + scrollY - vh * .52), k = cl(scrollY / len), fall = Math.pow(k, 2.2), sway = ss(k);
+    // starts exactly where the liquid has carried it, then gravity takes over
+    const x0 = br.left + run.u * br.width, y0 = br.top + run.v * br.height, r0 = run.r * br.height;
+    // touching down: a small, heavy settle
+    if (k >= .985 && !down) { down = true; since = t; dv = 170; } else if (k < .9) down = false;
+    dv += (-dip * 60 - dv * 7) * dt; dip += dv * dt;
+    coin.visible = true; put(coin, L(x0, supX, sway), L(y0, supY, fall) + (down ? dip + Math.sin(t * 1.1) * 3 : 0), L(r0, R1, sway));
+    // rests on the A, then turns once to show its reverse
+    turn += ((down && t - since > 1.8 ? 1 : 0) - turn) * .04;
+    E.set(-.08 + my * .25, Math.sin(t * .45) * .1 + ss(turn) * Math.PI + mx * .35, 0); Qa.copy(run.q).slerp(Qb.setFromEuler(E), sway);
+    if (k < 1) Qa.premultiply(Qb.setFromAxisAngle(X, -fall * TAU)); coin.quaternion.copy(Qa);
+    scene.fog.density = (1 - sway) * .0097; coin.material.forEach(m => { m.envMapIntensity = 1.15 + sway * .3; });
   }
 
   function tokens() {
@@ -189,10 +111,10 @@ export function initCoin3d(canvas) {
     for (const o of toks) {
       const r = o.el.getBoundingClientRect(), vis = r.bottom > -40 && r.top < vh + 40 && r.right > -40 && r.left < vw + 40;
       o.g.visible = vis; if (!vis) continue;
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, off = (cx - vw * .42) / vw;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, off = (cx - vw * .5) / vw;
       put(o.g, cx, cy + Math.sin(t * .9 + cx * .004) * 4, r.width / 2);
-      o.g.rotation.set(-.1 + my * .22, off * 1.7 + mx * .3 + Math.sin(t * .5 + o.el.offsetLeft) * .05, off * -.25);
-      if (o.keys) { const on = cl(1 - (off - .02) / .55) * 6.2; o.keys.forEach((m, i) => { m.emissiveIntensity = 2.4 * cl(on - i); }); }
+      o.g.rotation.set(-.1 + my * .22, off * (vw < 900 ? 0 : .7) + mx * .3 + Math.sin(t * .5 + o.el.offsetLeft) * .05, 0);
+      if (o.keys) { const on = cl((vh * .85 - cy) / (vh * .45)) * 6.2; o.keys.forEach((m, i) => { m.emissiveIntensity = 2.4 * cl(on - i); }); }
     }
   }
 
@@ -205,8 +127,8 @@ export function initCoin3d(canvas) {
       const g = dry.pop(), v = coin.visible; coin.visible = false; g.visible = true; g.position.set(0, 0, 0); g.scale.setScalar(1);
       renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); for (const y of [0, Math.PI]) { g.rotation.set(0, y, 0); renderer.render(scene, camera); } renderer.setScissorTest(false); g.visible = false; coin.visible = v;
     }
-    travel(); tokens(); swapCoins();
-    const any = coin.visible || toks.some(o => o.g && o.g.visible) || !!(pool.give && (pool.give.visible || pool.get.visible));
+    travel(dt); tokens();
+    const any = coin.visible || toks.some(o => o.g && o.g.visible);
     if (any || !blank) renderer.render(scene, camera); blank = !any;
     requestAnimationFrame(frame);
   }
