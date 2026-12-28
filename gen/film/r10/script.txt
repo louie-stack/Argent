@@ -1,0 +1,26 @@
+trade1	Say you hold Litecoin, and you want to trade it for something else.
+trade2	On Argent, you trade with a pool. A pool is two tokens, supplied by other people.
+trade3	Your token goes in. The other one comes out, straight to your own wallet.
+trade4	You always see what you will get before you confirm.
+trade5	And a small fee from each swap pays the people who filled the pool.
+trade6	One step. That is a swap.
+earn1	Every pool needs filling. That is how you earn.
+earn2	You add two tokens to a pool, so other people can trade with them.
+earn3	Each time they do, you earn a share of the fee.
+earn4	Busy pools can also pay you in ARG, Argent's own token.
+earn5	You can lock that ARG for six months. While it is locked, it earns a share of the fees from every pool.
+earn6	Fill a pool, or lock ARG. Two ways to earn.
+launch1	Every token starts out blank.
+launch2	You choose the name. You make it yours.
+launch3	Then you open its first pool. From that moment, anyone can trade it.
+launch4	With a creator pool, you set the fee on each swap, and can keep up to ninety percent of it.
+launch5	Your token. Your pool. Paid each time it trades.
+diff1	On some exchanges, people vote on where the rewards go.
+diff2	Argent simply follows what gets used.
+hour1	Every hour, it looks at which pools are earning fees, and sends more ARG to the busy ones.
+native1	On Argent, fees do not leave for another chain. They go back to the people using it.
+native2	To those who fill the pools, and those who lock ARG.
+machine1	And then there is the Argent Machine.
+machine2	It earns fees like everyone else, spends them on ARG, and locks what it buys.
+machine3	So the more Argent is used, the more it buys.
+diff3	Argent. Litecoin, with a market of its own.

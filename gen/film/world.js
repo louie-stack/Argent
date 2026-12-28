@@ -27,15 +27,16 @@ export async function makeWorld(canvas) {
   const T = .13, geo = new THREE.CylinderGeometry(1, 1, T, 200, 1); geo.rotateX(Math.PI / 2);
   { const n = geo.attributes.normal, q = geo.attributes.position; for (let i = 0; i < n.count; i++) if (Math.abs(n.getZ(i)) > .9) { const v = new THREE.Vector3(q.getX(i) * .15, q.getY(i) * .15, Math.sign(n.getZ(i))).normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
   const SILVER = 0xe6e9ee, AZ = 0x3e60ff, TX = {};
-  const files = { arg: ['coin_n', 'coin_r'], back: ['coin_back_n', 'coin_back_r'], zkltc: ['tok_zkltc_n', 'tok_zkltc_r'], ltc: ['tok_ltc_n', 'tok_ltc_r'], yours: ['@yours_n', '@yours_r'] };
-  const tex = (k, s) => TX[k + s] || (TX[k + s] = files[k].map(f => prep(f[0] === '@' ? `/__film/tok_${f.slice(1)}.webp` : `/img/${f}.webp`, s * Math.PI / 2)));
+  const files = Object.fromEntries(['arg', 'zkltc', 'usdc', 'ltc', 'litvm', 'yours'].map(k => [k, [`@${k}_n`, `@${k}_r`]])); files.back = ['@back_n', '@back_r'];
+  const all = [];   // everything a shot may use: hidden before each shot, which then shows what it needs
+  const tex = (k, s) => TX[k + s] || (TX[k + s] = files[k].map(f => prep(f[0] === '@' ? `/__film/tex/${f.slice(1)}.webp` : `/img/${f}.webp`, s * Math.PI / 2)));
   const metal = (k, s, c) => { const [n, r] = tex(k, s); return new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 1, roughnessMap: r, normalMap: n, normalScale: new THREE.Vector2(1.25, 1.25), clearcoat: .4, clearcoatRoughness: .15 }); };
   // a face that starts as a plain polished blank and takes its relief when k goes 0 -> 1
-  const blankable = m => { const u = m.userData.k = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uK = u; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uK;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.24,roughnessFactor,uK);'); }; m.needsUpdate = true; return m; };
+  const blankable = m => { const u = m.userData.k = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uK = u; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uK;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat kR=distance(vRoughnessMapUv,vec2(.5))*2.; float kM=mix(uK,1.,smoothstep(.855,.87,kR)); roughnessFactor=mix(.24,roughnessFactor,kM);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(nonPerturbedNormal,normal,kM));'); }; m.needsUpdate = true; return m; };
   const sideM = c => new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: .2, normalMap: eN });
   function coin(k = 'arg', r = .6) {
     const c = k === 'zkltc' ? AZ : SILVER, g = new THREE.Group(), m = new THREE.Mesh(geo, [sideM(c), metal(k, -1, c), metal(k === 'arg' ? 'back' : k, 1, c)]);
-    m.castShadow = true; m.scale.setScalar(r); g.add(m); g.r = r; g.m = m; scene.add(g); return g;
+    m.castShadow = true; m.scale.setScalar(r); g.add(m); g.r = r; g.m = m; scene.add(g); all.push(g); return g;
   }
   const ceramic = new THREE.MeshPhysicalMaterial({ color: 0xdfe3ea, roughness: .36, clearcoat: .45, clearcoatRoughness: .25 });
   const glow = (c = 0x4e6dff) => new THREE.MeshBasicMaterial({ color: c, fog: false });
@@ -43,24 +44,25 @@ export async function makeWorld(canvas) {
     const g = new THREE.Group(), pts = [[.75, -.1], [.75, .1], [.78, .13], [.95, .13], [1, .08], [1, -.08], [.95, -.13], [.78, -.13], [.75, -.1]].map(p => new THREE.Vector2(...p)), a = new THREE.LatheGeometry(pts, 200); a.rotateX(Math.PI / 2);
     const m = new THREE.Mesh(a, ceramic); m.castShadow = true; g.add(m); g.keys = [];
     for (let i = 0; i < 6; i++) { const k = new THREE.Mesh(new THREE.TorusGeometry(.87, .026, 14, 60, Math.PI / 3 - .16), new THREE.MeshStandardMaterial({ color: 0x6f7886, metalness: .8, roughness: .3, emissive: 0x3a5cff, emissiveIntensity: 0 })); k.position.z = .13; k.rotation.z = Math.PI / 2 - (i + 1) * Math.PI / 3 + .08; g.add(k); g.keys.push(k.material); }
-    g.scale.setScalar(r); scene.add(g); return g;
+    g.scale.setScalar(r); scene.add(g); all.push(g); return g;
   }
 
   // ---- mirrors: one for the floor, one for the liquid ----
   const mirror = y => ({ y, rt: new THREE.WebGLRenderTarget(W / 2, H / 2, { type: THREE.HalfFloatType, samples: 4 }), cam: new THREE.PerspectiveCamera(), m: new THREE.Matrix4() });
   const MF = mirror(0), ML = mirror(LY), J = { value: new THREE.Vector2() };
   const noGlass = [], liquids = [];
+  const floorG = new THREE.Group(); scene.add(floorG);
   function floorMesh() {
     const m = new THREE.MeshStandardMaterial({ color: 0x2a303b, roughness: .8, metalness: 0, envMapIntensity: .35 });
     m.onBeforeCompile = s => { Object.assign(s.uniforms, { uM: { value: MF.rt.texture }, uTM: { value: MF.m }, uJ: J });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTM; varying vec4 vM; varying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wp0=modelMatrix*vec4(transformed,1.); vWp=wp0.xyz; vM=uTM*wp0;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uM; uniform vec2 uJ; varying vec4 vM; varying vec3 vWp;')
         .replace('#include <opaque_fragment>', 'vec2 mu=vM.xy/vM.w; vec3 rf=texture2D(uM,mu+uJ*vec2(.011,.02)).rgb; float ndv=clamp(dot(normalize(cameraPosition-vWp),vec3(0.,1.,0.)),0.,1.); float fr=.07+.5*pow(1.-ndv,3.); outgoingLight=mix(outgoingLight,rf,fr);\n#include <opaque_fragment>'); };
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), m); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); return f;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), m); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; floorG.add(f); return f;
   }
   const floor = floorMesh(); noGlass.push(floor);
 
-  function pool(r = 2.2, tint = 0x16258c) {
+  function pool(r = 2.2, tint = 0x1026b4) {
     const g = new THREE.Group(), p = [[0, .02], [r - .24, .02], [r - .16, .06], [r - .13, .38], [r - .1, .425], [r - .05, .44], [r + .04, .44], [r + .09, .425], [r + .12, .38], [r + .13, .12], [r + .1, .04], [r + .05, 0], [0, 0]].reverse().map(q => new THREE.Vector2(...q));
     const b = new THREE.Mesh(new THREE.LatheGeometry(p, 240), ceramic); b.castShadow = b.receiveShadow = true; g.add(b);
     const gm = glow(), ring = new THREE.Mesh(new THREE.TorusGeometry(r + .13, .014, 12, 240), gm); ring.rotation.x = Math.PI / 2; ring.position.y = .24; g.add(ring);
@@ -73,11 +75,11 @@ export async function makeWorld(canvas) {
           vec3 v=normalize(cameraPosition-vP); float nv=clamp(dot(n,v),0.,1.); float fr=.05+.95*pow(1.-nv,4.); vec3 r=reflect(-v,n);
           vec2 mu=vM.xy/vM.w+n.xz*vec2(.22,-.30)+uJ*.003; vec3 rf=texture2D(uM,mu).rgb;
           float bx=smoothstep(.30,.42,r.y)*(1.-smoothstep(.62,.80,r.y))*smoothstep(-.95,-.4,r.x)*(1.-smoothstep(.15,.6,r.x));
-          float d=length(vL)/uR; vec3 body=uC*(.55+1.1*pow(1.-clamp(d,0.,1.),1.2)+uG)*(1.+h0*9.); vec3 c=mix(body,rf,clamp(fr*1.15+.10,0.,1.))+vec3(.85,.9,1.)*bx*.16;
+          float d=length(vL)/uR; vec3 body=uC*(.55+1.1*pow(1.-clamp(d,0.,1.),1.2)+uG)*(1.+h0*9.); vec3 c=mix(body,rf,clamp(fr*1.1+.02,0.,1.))+vec3(.6,.7,1.)*bx*.05;
           c+=uC*2.2*smoothstep(.93,1.,d)*.35; gl_FragColor=vec4(c,.93); }` });
     const l = new THREE.Mesh(new THREE.CircleGeometry(r - .13, 160), lm); l.rotation.x = -Math.PI / 2; l.position.y = LY; l.renderOrder = 5; g.add(l); liquids.push(l);
     g.hits = []; g.glow = .55; g.fill = 1; g.sync = t => { const hs = g.hits.filter(h => t >= h[2] - .001 && t - h[2] < 5).slice(-N); U.uH.value.forEach((v, i) => hs[i] ? v.set(...hs[i]) : v.set(0, 0, -99, 0)); U.uT.value = t; gm.color.setRGB(.16, .26, 1).multiplyScalar(.25 + g.glow * 2.2); U.uG.value = g.boost || 0; l.position.y = L(.05, LY, g.fill); };
-    scene.add(g); return g;
+    scene.add(g); all.push(g); return g;
   }
 
   // ---- headlines: letters that stand in the room, behind the action ----
@@ -87,10 +89,32 @@ export async function makeWorld(canvas) {
     const c = document.createElement('canvas'), g = c.getContext('2d'), px = 300, f = `500 ${px}px GS`; g.font = f; g.letterSpacing = '-12px'; const w = Math.ceil(g.measureText(txt).width) + 40; c.width = w; c.height = px * 1.3; g.font = f; g.letterSpacing = '-12px'; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fillText(txt, 20, px);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w / px * h, 1.3 * h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); m.renderOrder = -1; m.scale.setScalar(Math.min(1, (o.max || 7.0) / (w / px * h))); texts.push(m);
-    m.dx = o.dx || 0; m.position.set(0, o.y || 3.05, -3.2); m.base = m.position.clone(); m.show = (t, a, b) => { const i = out((t - a) / .9), u = seg(t, b - .5, b), k = i * (1 - u); m.visible = k > .002; m.material.opacity = k; m.material.color.setScalar(1.05); m.position.y = m.base.y - (1 - i) * .45 + u * .25; }; m.visible = false; scene.add(m); return m;
+    m.dx = o.dx || 0; m.free = o.free; m.position.set(0, o.y || 3.05, o.z || -3.2); m.base = m.position.clone(); m.show = (t, a, b) => { const i = out((t - a) / .9), u = seg(t, b - .5, b), k = i * (1 - u); m.visible = k > .002; m.material.opacity = k; m.material.color.setScalar(1.05); m.position.y = m.base.y - (1 - i) * .45 + u * .25; }; m.visible = false; scene.add(m); all.push(m); return m;
   }
   const beadG = new THREE.SphereGeometry(1, 24, 18);
-  function bead(r = .05) { const m = new THREE.Mesh(beadG, glow(0x7f97ff)); m.material.color.multiplyScalar(1.8); m.scale.setScalar(r); m.visible = false; scene.add(m); return m; }
+  function bead(r = .05) { const m = new THREE.Mesh(beadG, glow(0x7f97ff)); m.material.color.multiplyScalar(1.8); m.scale.setScalar(r); m.visible = false; scene.add(m); all.push(m); return m; }
+
+  // ---- light trails: a bright head running along a path, with a soft tail ----
+  function trail(pts, r = .018, c = 0x5f7dff) {
+    const cv = pts.getPoint ? pts : new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal');
+    const u = { h: { value: 0 }, l: { value: .35 }, c: { value: new THREE.Color(c) }, g: { value: 3 } };
+    const m = new THREE.Mesh(new THREE.TubeGeometry(cv, 160, r, 10, false), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying float k; void main(){ k=uv.x; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float h,l,g; uniform vec3 c; varying float k; void main(){ float d=h-k; float a=d<0.?0.:pow(max(0.,1.-d/l),2.2); a*=smoothstep(0.,.03,k)*smoothstep(1.,.985,k); if(a<.002) discard; gl_FragColor=vec4(mix(c,vec3(1.),a*a*.6)*g*a,1.); }' }));
+    m.run = (k, len = .35, g = 3) => { u.h.value = k * (1 + len); u.l.value = len; u.g.value = g; m.visible = k > 0 && k < 1; }; m.curve = cv; m.visible = false; m.renderOrder = 8; scene.add(m); all.push(m); return m;
+  }
+  // ---- the interface: a slab of dark glass with a live 2D face ----
+  function panel(pw, ph, width, paint) {
+    const c = document.createElement('canvas'), S = 1.6; c.width = pw * S; c.height = ph * S; const g = c.getContext('2d'), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 16;
+    const h = width * ph / pw, rr = 44 / pw * width, sh = new THREE.Shape(), a = -width / 2, b = -h / 2; sh.moveTo(a + rr, b); sh.lineTo(-a - rr, b); sh.quadraticCurveTo(-a, b, -a, b + rr); sh.lineTo(-a, -b - rr); sh.quadraticCurveTo(-a, -b, -a - rr, -b); sh.lineTo(a + rr, -b); sh.quadraticCurveTo(a, -b, a, -b - rr); sh.lineTo(a, b + rr); sh.quadraticCurveTo(a, b, a + rr, b);
+    const G = new THREE.Group(), slab = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: true, bevelSize: .018, bevelThickness: .018, bevelSegments: 4, curveSegments: 24 }), new THREE.MeshPhysicalMaterial({ color: 0x8d97a8, metalness: 1, roughness: .28 })); slab.position.z = -.09; slab.castShadow = true;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(width, h), new THREE.MeshBasicMaterial({ map: tx, transparent: true, fog: false })); f.material.color.setScalar(1.12); f.position.z = .002; G.add(slab, f); G.visible = false; G.w = width; G.h = h; scene.add(G); all.push(G);
+    let was; G.paint = (t, st) => { const k = JSON.stringify(st); if (k === was) return; was = k; g.setTransform(S, 0, 0, S, 0, 0); g.clearRect(0, 0, pw, ph); paint(g, st, pw, ph); tx.needsUpdate = true; };
+    G.at = (x, y) => [(x / pw - .5) * width, (.5 - y / ph) * h]; return G;
+  }
+  // ---- worlds: the same room under different light ----
+  const LOOK = { slate: ['#363d49', '#2a303b', .9, 1.7], night: ['#161b25', '#0f1626', .8, 1.9], azure: ['#2a48f0', '#2140e2', .95, 1.8], light: ['#dfe5ee', '#ccd4df', 1.05, 1.5] }; let lookNow = '';
+  function look(n) { if (n === lookNow) return; lookNow = n; const [b, f, e, k] = LOOK[n]; BG.set(b); scene.fog.color.set(b); floor.material.color.set(f); scene.environmentIntensity = e; keyL.intensity = k; }
+  const hideAll = () => { all.forEach(o => { o.visible = false; }); floorG.visible = true; };
   await Promise.all(wait);
 
   // ---- accumulate ----
@@ -110,12 +134,12 @@ export async function makeWorld(canvas) {
     M.m.multiplyMatrices(bias, new THREE.Matrix4().multiplyMatrices(M.cam.projectionMatrix, M.cam.matrixWorldInverse));
     plane.set(up.set(0, 1, 0), -M.y - .001); R.clippingPlanes = [plane]; hide.forEach(o => o.visible = false); R.setRenderTarget(M.rt); R.render(scene, M.cam); hide.forEach(o => o.visible = true); R.clippingPlanes = [];
   }
-  function shot(t, update, N = 16, fps = 30) {
+  function shot(t, update, N = 16, fps = 30, shut = .55) {
     R.setRenderTarget(acc); R.setClearColor(0, 1); R.clear(); let C;
     for (let i = 0; i < N; i++) {
       const a = hal(i + 1, 2), b = hal(i + 1, 3), c = hal(i + 1, 5), d = hal(i + 1, 7);
-      C = update(t + ((i + .5) / N - .5) * .5 / fps); vT.set(...C.at); texts.forEach(m => { m.position.x = (C.pos[0] + (C.at[0] - C.pos[0]) * (C.pos[2] - m.position.z) / (C.pos[2] - C.at[2])) * (m.dx ? .4 : .85) + (m.dx || 0); });
-      cam.fov = C.fov || 26; cam.position.set(...C.pos); cam.up.set(0, 1, 0); cam.lookAt(vT); const ang = a * TAU, rad = Math.sqrt(b) * (C.lens === undefined ? .035 : C.lens);
+      C = update(t + ((i + .5) / N - .5) * shut / fps, t); vT.set(...C.at); texts.forEach(m => { if (m.free) return; m.position.x = (C.pos[0] + (C.at[0] - C.pos[0]) * (C.pos[2] - m.position.z) / (C.pos[2] - C.at[2])) * (m.dx ? .4 : .85) + (m.dx || 0); });
+      cam.fov = C.fov || 26; cam.position.set(...C.pos); cam.up.set(Math.sin(C.roll || 0), Math.cos(C.roll || 0), 0); cam.lookAt(vT); const ang = a * TAU, rad = Math.sqrt(b) * (C.lens === undefined ? .035 : C.lens);
       const X = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 0), Y = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 1); cam.position.addScaledVector(X, Math.cos(ang) * rad).addScaledVector(Y, Math.sin(ang) * rad); cam.lookAt(vT);
       cam.setViewOffset(W, H, c - .5, d - .5, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       const la = b * TAU, lr = Math.sqrt(a) * 1.7; keyL.position.set(KP.x + Math.cos(la) * lr, KP.y, KP.z + Math.sin(la) * lr); J.value.set(c - .5, d - .5);
@@ -127,5 +151,5 @@ export async function makeWorld(canvas) {
     quad.material = blur; blur.uniforms.m.value = acc.texture; blur.uniforms.th.value = 1.15; blur.uniforms.d.value.set(1.6 / (W / 4), 0); R.setRenderTarget(g2); R.render(qs, qc); blur.uniforms.m.value = g2.texture; blur.uniforms.th.value = 0; blur.uniforms.d.value.set(0, 1.6 / (H / 4)); R.setRenderTarget(g1); R.render(qs, qc);
     quad.material = fin; fin.uniforms.fade.value = C.fade === undefined ? 1 : C.fade; fin.uniforms.s.value = 0; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.setRenderTarget(null); R.render(qs, qc);
   }
-  return { R, scene, cam, coin, pool, collar, words, bead, shot, ceramic, glow, metal, blankable };
+  return { R, scene, cam, trail, panel, look, hideAll, floorG, coin, pool, collar, words, bead, shot, ceramic, glow, metal, blankable };
 }

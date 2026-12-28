@@ -107,7 +107,7 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   window.__water = {};
   $$('canvas[data-water]').forEach(c => {
     const g = c.getContext('2d'), N = 180, y = new Float32Array(N), v = new Float32Array(N); let w = 0, h = 0, on = false, t = 0, last = 0, acc = 0;
-    const inv = c.dataset.water === 'end';
+    const inv = c.dataset.water === 'end', pool = c.dataset.water === 'swap';
     const size = () => { const d = Math.min(devicePixelRatio, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); };
     const step = () => { t += 1 / 60; for (let i = 0; i < N; i++) { const l = y[Math.max(0, i - 1)], r = y[Math.min(N - 1, i + 1)]; v[i] += (l + r - 2 * y[i]) * .22 - y[i] * .0045; v[i] *= .982; } for (let i = 0; i < N; i++) y[i] += v[i]; };
     const at = i => h / 2 + y[i] + Math.sin(i * .11 + t * .9) * .9 + Math.sin(i * .043 - t * .6) * 1.3;
@@ -115,7 +115,7 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
       g.clearRect(0, 0, w, h); const dx = w / (N - 1), p = new Path2D(); p.moveTo(0, at(0));
       for (let i = 1; i < N; i++) { const mx = (i - .5) * dx; p.quadraticCurveTo((i - 1) * dx, at(i - 1), mx, (at(i - 1) + at(i)) / 2); } p.lineTo(w, at(N - 1));
       const f = new Path2D(p); f.lineTo(w, h); f.lineTo(0, h); f.closePath();
-      const G = g.createLinearGradient(0, h / 2, 0, h), k = '43,50,61'; G.addColorStop(0, `rgba(${k},.72)`); G.addColorStop(1, `rgba(${k},0)`); if (inv) { const B = g.createLinearGradient(0, h / 2, 0, h); B.addColorStop(0, 'rgba(63,91,234,.86)'); B.addColorStop(.45, 'rgb(63,91,234)'); g.fillStyle = B; } else g.fillStyle = G; g.fill(f);
+      const G = g.createLinearGradient(0, h / 2, 0, h), k = '43,50,61'; G.addColorStop(0, `rgba(${k},.72)`); G.addColorStop(1, `rgba(${k},0)`); if (inv) { const B = g.createLinearGradient(0, h / 2, 0, h); B.addColorStop(0, 'rgba(63,91,234,.86)'); B.addColorStop(.45, 'rgb(63,91,234)'); g.fillStyle = B; } else if (pool) { const B = g.createLinearGradient(0, h / 2, 0, h); B.addColorStop(0, 'rgba(58,92,255,.5)'); B.addColorStop(.35, 'rgba(58,92,255,.2)'); B.addColorStop(1, 'rgba(58,92,255,0)'); g.fillStyle = B; } else g.fillStyle = G; g.fill(f);
       const S = g.createLinearGradient(0, 0, w, 0), s = a => `rgba(226,234,250,${a})`; S.addColorStop(0, s(0)); S.addColorStop(.12, s(.5)); S.addColorStop(.5, s(.85)); S.addColorStop(.88, s(.5)); S.addColorStop(1, s(0));
       g.strokeStyle = S; g.lineWidth = 1.25; g.stroke(p);
     };
@@ -168,10 +168,11 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   const quote = a => Y - (X * Y) / (X + a * (1 - FEE));
   const fill = () => range.style.setProperty('--f', (range.max > 0 ? range.value / range.max * 100 : 0) + '%');
   const wallet = (l, u) => { balL.textContent = fmt(l, l % 1 ? 1 : 0); balU.textContent = fmt(u); };
-  function upd() { const a = Math.min(+range.value, wL); pIn.textContent = a; pOut.textContent = fmt(quote(a)); fill(); btn.classList.remove('is-done'); btn.disabled = !a; btn.textContent = a ? 'Swap' : wL ? 'Choose an amount' : 'All swapped'; }
+  const tell = (k, v) => dispatchEvent(new CustomEvent('argent:swap', { detail: { k, v } }));   // the coins in the pool act it out (coin3d.js)
+  function upd() { const a = Math.min(+range.value, wL); pIn.textContent = a; pOut.textContent = fmt(quote(a)); fill(); btn.classList.remove('is-done'); btn.disabled = !a; btn.textContent = a ? 'Swap' : wL ? 'Choose an amount' : 'All swapped'; tell('amount', wL ? a / L0 : -1); }
   function swap() {
     const a = Math.min(+range.value, wL); if (!a || busy) return;
-    const q = quote(a), l0 = wL, u0 = wU; busy = true; range.disabled = true; btn.classList.add('is-busy'); flip.classList.remove('go'); void flip.offsetWidth; flip.classList.add('go');
+    const q = quote(a), l0 = wL, u0 = wU; busy = true; tell('swap'); range.disabled = true; btn.classList.add('is-busy'); flip.classList.remove('go'); void flip.offsetWidth; flip.classList.add('go');
     const t0 = performance.now(), D = reduce ? 0 : 1000;
     const run = now => {
       const k = D ? Math.min(1, Math.max(0, now - t0) / D) : 1, e = 1 - Math.pow(1 - k, 3); wallet(Math.round((l0 - a * e) * 10) / 10, u0 + q * e);
@@ -183,6 +184,6 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
     requestAnimationFrame(run);
   }
   range.addEventListener('input', upd); btn.addEventListener('click', swap);
-  reset.addEventListener('click', () => { if (busy) return; X = X0; Y = Y0; wL = L0; wU = 0; range.max = L0; range.value = 10; reset.hidden = true; done.textContent = INTRO; wallet(wL, wU); upd(); btn.focus({ preventScroll: true }); });
+  reset.addEventListener('click', () => { if (busy) return; X = X0; Y = Y0; wL = L0; wU = 0; range.max = L0; range.value = 10; reset.hidden = true; done.textContent = INTRO; wallet(wL, wU); tell('reset'); upd(); btn.focus({ preventScroll: true }); });
   wallet(wL, wU); upd();
 })();

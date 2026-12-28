@@ -62,13 +62,46 @@ export function initCoin3d(canvas) {
       }
       t.g = g; scene.add(g);
     }
+    for (const k of ['give', 'get']) {
+      const f = k === 'give' ? 'zkltc' : 'usdc', from = toks.find(o => o.k === f), tx = from ? null : [F(`img/tok_${f}_n.webp`), F(`img/tok_${f}_r.webp`)];
+      const g = new THREE.Group(), m = from ? new THREE.Mesh(geo, from.g.children[0].material.map(q => q.clone())) : mk(tx, tx);
+      m.material.forEach(q => { q.transparent = true; }); g.add(m); g.visible = false; scene.add(g); pool[k] = g;
+    }
+  }
+  // the practice pool: press Swap and the coin you give dives in, the coin you get comes up
+  const poolEl = $('[data-pool]'), pool = { give: null, get: null, amt: .1, t0: -1, up: false, live: false, ready: 1, full: true, a: .1, r: 1, hit: 0 };
+  addEventListener('argent:swap', ({ detail: { k, v } }) => {
+    if (k === 'amount') { if (v >= 0) pool.amt = v; pool.full = v >= 0; if (pool.t0 >= 0 && pool.live) { pool.live = false; pool.up = true; pool.t0 = -1; pool.ready = 0; } }
+    else if (k === 'swap') { pool.t0 = t; pool.live = true; pool.hit = 0; }
+    else { pool.t0 = -1; pool.live = false; pool.up = false; pool.ready = 0; }
+  });
+  function swapCoins() {
+    if (!pool.give) return;
+    const r = poolEl.getBoundingClientRect(), vis = r.bottom > -60 && r.top < vh + 60; pool.give.visible = pool.get.visible = vis; if (!vis) return;
+    const line = r.top + r.height * .76, R = Math.min(r.height * .33, r.width * .18), gx = r.left + r.width * (vw < 760 ? .27 : .22), ox = r.left + r.width * (vw < 760 ? .73 : .62);
+    pool.a += (pool.amt - pool.a) * .12; pool.ready += (1 - pool.ready) * .07; pool.r += ((pool.up ? 1 : 0) - pool.r) * .06;
+    const fade = (g, a) => { g.children[0].material.forEach(q => { q.opacity = a; }); g.visible = a > .01; };
+    const s = still ? 9 : pool.live ? t - pool.t0 : -1, size = R * (.8 + .2 * pool.a), rest = line - R * 1.24 + Math.sin(t * 1.1) * 5, deep = line + R * .42;
+    // give
+    if (s >= 0) {
+      const k = cl(s / .62), y = k < 1 ? rest - Math.sin(Math.PI * Math.min(1, k * 1.25)) * R * .3 + (line - rest) * k * k * k : L(line, deep + R * .8, 1 - Math.pow(1 - cl((s - .62) / .9), 3));
+      put(pool.give, gx + (ox - gx) * .16 * ss(k), y, size); pool.give.rotation.set(-k * k * 2.2 - .1, .35 + k * .5, k * .5); fade(pool.give, k < 1 ? 1 : 1 - ss((s - .62) / .8));
+      if (k > .92 && pool.hit < 1) { pool.hit = 1; splash('swap', gx + (ox - gx) * .16, 15); }
+    } else {
+      const e = pool.ready; put(pool.give, gx, rest - (1 - e) * R * .35, size); pool.give.rotation.set(-.08 + my * .22 - (1 - e) * .8, .3 + mx * .35 + Math.sin(t * .5) * .12 + pool.a * .8, -.05); fade(pool.give, pool.full ? ss(e * 1.15) : 0);
+    }
+    // get: waits half under the surface, then comes up and floats
+    const wait = line + R * .5 + Math.sin(t * .9 + 1) * 3, top = line - R * .66 + Math.sin(t * 1.2 + 1) * 4;
+    let u = pool.up ? 1 : Math.max(0, pool.r < .02 ? 0 : pool.r), spin = 0, y;
+    if (s >= 0) { const dip = pool.up ? Math.sin(Math.PI * cl((s - .3) / .6)) * .8 : 0, k = cl((s - .78) / 1.05), o = 1 - Math.pow(1 - k, 3) * Math.cos(k * 5.2); u = pool.up ? 1 - dip : o; spin = (1 - Math.pow(1 - k, 3)) * TAU; if (k > .12 && pool.hit < 2) { pool.hit = 2; splash('swap', ox, -13); } }
+    y = L(wait, top, u); put(pool.get, ox, y, R); pool.get.rotation.set(-.1 - (1 - u) * .35 + my * .22, -.28 + mx * .35 + Math.sin(t * .45) * .12 + spin, .05); fade(pool.get, 1);
   }
   // prepared in quiet moments after load, one texture a frame, so nothing hitches when the row arrives
   const tokSec = $('#tokens'), warm = [], dry = []; let warmed = false;
   async function prewarm() {
     if (warmed) return; warmed = true; mintTokens(); const seen = new Set();
     scene.traverse(o => [].concat(o.material || []).forEach(m => ['normalMap', 'roughnessMap'].forEach(k => m[k] && seen.add(m[k]))));
-    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); coin.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g));
+    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); pool.give.visible = pool.get.visible = true; coin.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g), pool.give, pool.get);
   }
   if (tokSec) { setTimeout(() => (window.requestIdleCallback || setTimeout)(prewarm), 2600); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { prewarm(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(tokSec); }
 
@@ -103,14 +136,14 @@ export function initCoin3d(canvas) {
     const sink = .16;                                       // how much of the coin sits below the waterline
     const R1 = sr.height / 2, supY = sr.top + sr.height / 2, supX = sr.left + sr.width / 2;
     const R2 = small ? 44 : Math.min(64, vh * .072), line = kr.top + kr.height;
-    const sx = i => { const n = 3, r = stops[i].getBoundingClientRect(); return small ? vw * (i * 2 + 1) / (n * 2) : r.left + Math.min(r.width * .5, 130); };
+    const sx = i => { const n = 3, r = stops[i].getBoundingClientRect(); return small ? vw * (i * 2 + 1) / (n * 2) : r.left + Math.min(r.width * .5, stops[i].firstElementChild.offsetHeight * .5 - 14); };
 
     // end of page
     CLIP[0].constant = 1e3;   // parked: clips nothing
     if (er.top < vh * 1.1) {
       // surfaces out of the blue: hidden below the line (where the liquid is opaque), then floats
       const R = er.height / 2, x = er.left + er.width / 2, y = er.top + er.height / 2, surf = er.top + er.height * .84;
-      const k = cl((vh * .8 - surf) / (vh * .42)), f = 1 - Math.pow(1 - k, 3);
+      const k = cl((vh * 1.02 - surf) / (vh * .4)), f = 1 - Math.pow(1 - k, 3);
       CLIP[0].constant = -(vh / 2 - (surf + 52)) * wpp;
       coin.visible = k > 0; put(coin, x, L(surf + R * 1.1, y, f) + Math.sin(t * 1.1) * 4 * f, R);
       coin.rotation.set((1 - f) * 1.1 + my * .25 - .06, mx * .45 + Math.sin(t * .5) * .16 + (1 - f) * -2.4, (1 - f) * .5);
@@ -172,8 +205,8 @@ export function initCoin3d(canvas) {
       const g = dry.pop(), v = coin.visible; coin.visible = false; g.visible = true; g.position.set(0, 0, 0); g.scale.setScalar(1);
       renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); for (const y of [0, Math.PI]) { g.rotation.set(0, y, 0); renderer.render(scene, camera); } renderer.setScissorTest(false); g.visible = false; coin.visible = v;
     }
-    travel(); tokens();
-    const any = coin.visible || toks.some(o => o.g && o.g.visible);
+    travel(); tokens(); swapCoins();
+    const any = coin.visible || toks.some(o => o.g && o.g.visible) || !!(pool.give && (pool.give.visible || pool.get.visible));
     if (any || !blank) renderer.render(scene, camera); blank = !any;
     requestAnimationFrame(frame);
   }

@@ -47,6 +47,13 @@ s = .9; cy = .035          # lifted: the A's mass sits low (wide feet), so optic
 def draw_mark(d, P):
     for poly in MX['solids']: d.polygon([P(x * s, cy + y * s) for x, y in poly], fill=255)
     for poly in MX['holes']: d.polygon([P(x * s, cy + y * s) for x, y in poly], fill=0)
+if TOKEN == 'usdc':          # the dollar between two arcs
+    def draw_mark(d, P):
+        from PIL import ImageFont
+        M = N * SS; f = ImageFont.truetype(os.path.join(HERE, 'gs500.ttf'), int(M * .34)); x, y = P(0, .01)
+        d.text((x, y), '$', font=f, fill=255, anchor='mm', stroke_width=int(M * .006))
+        x0, y0 = P(-.5, .5); x1, y1 = P(.5, -.5)
+        for a in (118, -62): d.arc([x0, y0, x1, y1], a, a + 124, fill=255, width=int(M * .036))
 mk = mask_img(draw_mark)
 # iron out tracing jitter: blur, then re-cut the edge with a narrow smoothstep (keeps corners crisp-ish)
 H = np.maximum(H, .16 + pillow(mk, .04, .8) * .42 * (mk > .02))
@@ -80,7 +87,7 @@ def arc_text(text, radius, top=True, size=.07, track=1.0):
         im.paste(255, (int(cx_ - g.width / 2), int(cy_ - g.height / 2)), g)
         a = a - da if top else a + da
     return np.asarray(im, np.float32) / 255
-LEG = {'arg': ('ARGENT  \u00b7  LIQUIDITY HUB', 'NATIVE DEX  \u00b7  LITVM'), 'ltc': ('LITECOIN  \u00b7  SINCE 2011', '84,000,000 LTC'),
+LEG = {'usdc': ('USDC  \u00b7  DIGITAL DOLLAR', os.environ.get('USDC_LEGEND', 'PRACTICE TOKEN')), 'arg': ('ARGENT  \u00b7  LIQUIDITY HUB', 'NATIVE DEX  \u00b7  LITVM'), 'ltc': ('LITECOIN  \u00b7  SINCE 2011', '84,000,000 LTC'),
        'zkltc': ('ZKLTC  \u00b7  LITECOIN ON LITVM', 'NATIVE ASSET'), 'yours': ('YOUR TOKEN  \u00b7  YOUR POOL', 'STRUCK ON ARGENT'), 'litvm': ('LITVM  \u00b7  BUILT FOR LITECOIN', 'NETWORK TOKEN')}[TOKEN]
 txt = np.maximum(arc_text(LEG[0], .83, True, .072, 1.18), arc_text(LEG[1], .83, False, .066, 1.18))
 H = np.maximum(H, (txt > .5) * (.36 + pillow(txt, .006, .6) * .1))
