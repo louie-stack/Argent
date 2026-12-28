@@ -24,7 +24,7 @@ export function studioEnv(renderer, dark) {
 
 export function initCoins(canvas, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(innerWidth < 760 ? Math.min(devicePixelRatio, 1.75) : 1.75);
+  renderer.setPixelRatio(innerWidth < 760 ? Math.min(devicePixelRatio, 2) : 2);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -44,7 +44,7 @@ export function initCoins(canvas, opts = {}) {
 
   const mgr = new THREE.LoadingManager(() => { window.__texReady = (window.__texReady || 0) + 1; });
   const tl = new THREE.TextureLoader(mgr);
-  const prep = (t, rot) => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; if (rot) { t.center.set(.5, .5); t.rotation = rot; } return t; };
+  const prep = (t, rot) => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 16; if (rot) { t.center.set(.5, .5); t.rotation = rot; } return t; };
   const faceN = prep(tl.load('img/coin_n.webp'), -Math.PI / 2), faceR = prep(tl.load('img/coin_r.webp'), -Math.PI / 2);
   const backN = prep(tl.load('img/coin_back_n.webp'), -Math.PI / 2), backR = prep(tl.load('img/coin_back_r.webp'), -Math.PI / 2);
   const edgeN = prep(tl.load('img/edge_n.png')); edgeN.wrapS = THREE.RepeatWrapping;
@@ -54,7 +54,7 @@ export function initCoins(canvas, opts = {}) {
   // the caps are flat, but shaded as if very slightly domed: a straight-on coin still gets a sweep of light
   { const n = geo.attributes.normal, q = geo.attributes.position; for (let i = 0; i < n.count; i++) if (Math.abs(n.getZ(i)) > .9) { const v = new THREE.Vector3(q.getX(i) * .08, q.getY(i) * .08, Math.sign(n.getZ(i))).normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
   const side = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.22, normalMap: edgeN, envMapIntensity: 1.1 });
-  const face = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 1, roughnessMap: faceR, normalMap: faceN, normalScale: new THREE.Vector2(1.15, 1.15), clearcoat: 0.3, clearcoatRoughness: 0.2, envMapIntensity: 1.15 });
+  const face = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 1, roughnessMap: faceR, normalMap: faceN, normalScale: new THREE.Vector2(.8, .8), clearcoat: 0.3, clearcoatRoughness: 0.2, envMapIntensity: 1.15 });
 
   const back = face.clone(); back.normalMap = backN; back.roughnessMap = backR;
   let mesh = null, N = 0;
@@ -74,7 +74,7 @@ export function initCoins(canvas, opts = {}) {
     P.length = V.length = Hm.length = Q.length = W.length = tint.length = 0;
     seed = 7;
     const area = halfW * halfH * 4;
-    N = Math.min(110, Math.max(36, Math.round(area / (R * R * 2.6))));
+    N = Math.min(84, Math.max(26, Math.round(area / (R * R * 3.7))));
     for (let i = 0; i < N; i++) {
       let hm, best = null, bestD = -1;
       for (let tries = 0; tries < 60; tries++) {
@@ -110,6 +110,8 @@ export function initCoins(canvas, opts = {}) {
   function size() {
     const r = canvas.getBoundingClientRect(); w = r.width; h = r.height;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    // coins keep a steady size on tall boxes instead of growing with them
+    camera.fov = 26 * Math.min(1.5, Math.max(1, (canvas.clientHeight || 1) / 480)); camera.updateProjectionMatrix();
     halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * D; halfW = halfH * camera.aspect;
     const sl = document.querySelector('.hero__slot').getBoundingClientRect(); slot.x = ((sl.left - r.left) / w * 2 - 1) * halfW; slot.y = (1 - (sl.top - r.top) / h * 2) * halfH;
     build();

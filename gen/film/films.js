@@ -112,13 +112,12 @@ export const FILMS = {
         { a: m3 - .15, look: 'night', go(t, l, k) { machine(t, 14 + l * 4.2, 1.0); feed.forEach((m, i) => m.run((l * 1.0 + i * .13) % 1.3, .45, 4)); return { pos: V([-2.2, 1.1, 7.8], [.6, 3.0, 8.4], glide(k)), at: V([0, 2.2, 0], [0, 2.05, 0], glide(k)), lens: .05 }; } },
         { a: d3 - .15, look: 'night', go(t, l, k) { put(hero, 0, 1.7, 0, -.03, L(-3.3, .12, 1 - Math.pow(1 - cl(l / (litc - d3 - .05)), 2.4)), 0); return { pos: V([-.5, 1.5, 3.6], [0, 1.72, 5.6], glide(k)), at: [0, 1.7, 0], lens: .05 }; } }].map(hide) };
   },
-  // the silent clip behind the film button on the page: 12 s, ends exactly where it starts
+  // the silent clip behind the film button on the page: 12 s, ends exactly where it starts. Dry on purpose: one coin, the others drifting past behind it
   loop(w) {
-    const P = 12, W = w.pool(2.2), bob = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, r = 1.72 * Math.sqrt((i + .6) / 11); return [w.coin(i % 3 === 0 ? 'arg' : i % 3 === 1 ? 'zkltc' : 'usdc', .46), Math.cos(a) * r, Math.sin(a) * r, i]; });
-    const T = [1.2, 3.0, 4.6, 6.3, 8.0, 9.4], tr = T.map((_, q) => w.coin(q % 2 ? 'usdc' : 'zkltc', .42)), sp = [[.75, .75], [-.7, .55], [.15, 1.1], [1.0, .1], [-.2, .35], [-1.0, .85]]; T.forEach((t0, q) => W.hits.push([...sp[q], t0, 1.3]));
-    return { len: P, cards: [], shots: [{ a: -1, look: 'slate', go(t) { const a = t / P * TAU, c = Math.sin(a); let g = 0;
-      bob.forEach(([m, x, z, i]) => put(m, x, LY + .15 + Math.sin(a * 2 + i * 1.7) * .03, z, -.25 + Math.sin(a + i) * .06, Math.sin(a + i * 2.1) * .3, Math.sin(a * 2 + i * 1.3) * .07));
-      T.forEach((t0, q) => { const s = sp[q][0] > 0 ? 1 : -1; dive(tr[q], t, [s * 3.6, 2.7, 1.4, 0], sp[q], t0, .95); if (t > t0) g += Math.exp(-(t - t0) * 1.7); }); W.glow = .5 + g * .9; drops(W, t);
-      return { pos: [1.1 + c * 1.5, 2.75 + Math.cos(a) * .25, 5.7], at: [-.75, .62, 0], fov: 32, lens: .05 }; } }] };
+    const P = 12, N = 8, hero = w.coin('arg', 1.02), ring = Array.from({ length: N }, (_, i) => w.coin(i % 2 ? 'usdc' : 'zkltc', .44));
+    return { len: P, cards: [], shots: [{ a: -1, look: 'slate', go(t) { const a = t / P * TAU;
+      put(hero, 0, 1.7 + Math.sin(a) * .03, 0, -.04, Math.sin(a) * .5, 0);
+      ring.forEach((m, i) => { const x = ((i * 2.1 + t / P * 4.2) % (N * 2.1)) - N * 1.05; put(m, x, 1.86 + Math.sin(a * 2 + i * 1.7) * .05, -2.7 + x * x * .07, -.05, -x * .1 + Math.sin(a + i * 2.4) * .22, 0); });
+      return { pos: [Math.sin(a) * .35, 2.35, 10.8], at: [0, 1.62, 0], fov: 27, lens: .07 }; } }] };
   },
 };

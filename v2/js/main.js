@@ -90,7 +90,7 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   // the box of coins eases back as you leave it
   if (hasGsap && !reduce) gsap.to('.hero__frame', { scale: .95, borderRadius: 34, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   // on narrow screens the falling coin crosses the words, so they clear out of its way
-  if (hasGsap && !reduce && innerWidth < 901) gsap.fromTo('.hero__row', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero__row', start: 'top 52%', end: 'top 26%', scrub: true } });
+  if (hasGsap && !reduce && innerWidth < 901) gsap.fromTo('.hero__row', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero__row', start: 'top 40%', end: 'top 8%', scrub: true } });
   // backdrop: light drifts and the engraved coin turns a little as you pass
   if (hasGsap && !reduce) $$('.bd [data-drift], .bd [data-turn]').forEach(el => {
     const d = +el.dataset.drift || 0, t = +el.dataset.turn || 0;
