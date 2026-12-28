@@ -18,3 +18,7 @@ gen/logo/zoom.png
 __pycache__/
 gen/*.log
 gen/*.jpg
+gen/film/tex/
+gen/film/vo2/takes2/
+gen/film/vo2/cut/
+gen/film/vo2/*.wav

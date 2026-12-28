@@ -1,24 +1,40 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Louie has not given notes on round 10 yet.** Ask for them, discuss first, then build. Do not start new work before that.
+1. **Louie has not given notes on rounds 10 and 11 yet.** Ask for them, discuss first, then build.
 2. Questions he still has to answer:
+   - Do the film voice and music sound right? Nobody has listened to them: they were only checked by transcript and level meter.
    - Does "Set your Litecoin in motion." work as the headline, or should it say "liquidity" outright?
-   - Is $850M+ (DefiLlama) the right team figure? He needs to click that link once; it blocks our automated check.
-   - Is @Argent_DEX the right X account?
-   - Can Argent confirm the zkLTC and LITVM token descriptions?
-   - Does the film narration sound right? It is a synthetic voice and nobody has listened to it yet.
-3. **Unfinished check:** brief scroll pauses. Remaining ones look like the browser preparing effects on a first visit, but that is a guess: the test
-   (same browser profile opened three times, `qa/r10/again.js`) was stopped before it gave a result. Run it with no other render on the GPU.
-   Hiding the engraved rays/waves removed most of the pause near the FAQ, so they are the first thing to lighten if it persists.
-4. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and test the films there.
+   - Is $850M+ (DefiLlama) the right team figure? He needs to click defillama.com/protocol/giga once; it blocks our automated check.
+   - Is @Argent_DEX the right X account? (x.com also refuses our automated check.)
+   - Can Argent confirm the zkLTC and LITVM descriptions, and send a vector logo?
+3. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and play the films there.
 - Later idea, not started: a small toolkit for Argent (coin states, style guidelines).
 
-## Where we left off (2026-12-23, round 10, built unattended)
-- **Round 10 is committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
-- Untracked on purpose, on this computer only: `gen/r9/` (backup of the round 9 page), `gen/tok/` (source images for the token coins).
-- Brief: a marketing page, not a manual. Say what Argent is, make it exciting and clear, send people to the app.
-- To view: double-click `~/Desktop/Argent Homepage v2.html`, or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
+## Where we left off (2026-12-28, round 11, built unattended)
+- **Rounds 10 and 11 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+- To view: double-click `~/Desktop/Argent Homepage v2.html` (films inside it are 720p; the site serves 1080p),
+  or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
+- Untracked, on this computer only: `gen/r9/` (round 9 page backup), `gen/tok/` (token coin sources). Ignored by git: `gen/film/tex/`
+  (3072px coin faces), narration wavs in `gen/film/vo2/`.
+
+## Round 11: what changed
+- **All four explainer films rebuilt** (Trade 45 s, Earn 41 s, Launch 30 s, Different 55 s): new scenes, app-style panels with a cursor,
+  one-line type slides, sharper coins, new slower voice, music.
+- **Swap section**: the coins now dive into and surface from a pool that spans the section. Chain icons bigger and closer to the site's azure.
+  Ending tightened. New clip behind the main film button, with the same dark label pill as the other film buttons.
+- **Film pipeline** (`gen/film/`, replaces the round 10 steps):
+  `vo2/gen.py` (Chatterbox, Buildstitch vo6 venv, reference `vo2/ref_slow.wav`) -> `vo2/pick.py` -> `vo2/prep.py` (cuts, `len.json`, `words.json`)
+  -> `mint4k.py` (coin faces into `tex/`, only if missing) -> `films.js` / `ui.js` (scenes, timed on words) ->
+  `node shoot.js <film> full ../out/film11/<film>.mp4 14` -> `python mux.py <film> <mp4>` (voice, ducked music, captions, poster, `v2/js/films.js`).
+  Then `vo2/check.py` (transcript, levels, gaps) and `node tools/player11.js <out> [w h]` (every film button on the page).
+- **Scroll pauses, measured** (`qa/r10/again.js`; the graphics card was at 98% beforehand, so treat as a worst case): first visit had eight
+  one-off pauses of 0.07 to 0.18 s, second visit one, third visit none. That fits the browser preparing effects once.
+
+## Round 11: UNCONFIRMED (my choices, for Louie / the client to check)
+- The numbers on the film panels (swap amounts, pool shares, the 3% Creator fee) are examples. The hourly pools panel says "Example pools".
+- Film USDC coin reads "USD COIN"; the page's practice coin still reads "PRACTICE TOKEN".
+- Music is Mixkit "Masking the Masters"; check the Mixkit licence covers a client site before launch.
 
 ## Round 10: what the page is now
 Order: hero -> "A thousand ARG for every Litecoin" -> Why Argent -> practice swap -> Trade / Earn / Launch -> Every token has one job ->

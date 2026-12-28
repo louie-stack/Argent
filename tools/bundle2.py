@@ -32,7 +32,14 @@ imap = {k: b64(tok(fix(imgs(rd(v))))[0].encode(), '.js') for k, v in M.items()}
 html = html.replace("'./js/coins.js'", "'argent:coins'").replace("'./js/coin3d.js'", "'argent:coin3d'").replace("'./js/scenes.js'", "'argent:scenes'")
 html = html.replace('<script type="module">', '<script type="importmap">' + json.dumps({'imports': imap}) + '</script>\n<script type="module">', 1)
 # media (dark set only) is looked up by main.js through window.__media
-media = {f'media/{f}': uri(f'media/{f}') for f in sorted(os.listdir(os.path.join(ROOT, 'media'))) if '_dark.' in f or f.startswith('film_')}
+# the four films go in at 720p so the single file stays light to open (the site itself serves 1080p)
+import subprocess, tempfile
+LITE = tempfile.mkdtemp()
+def film(f):
+    if not (f.startswith('film_') and f.endswith('.mp4') and '_dark' not in f): return uri(f'media/{f}')
+    o = os.path.join(LITE, f); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', os.path.join(ROOT, 'media', f), '-vf', 'scale=1280:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', o], check=True)
+    return 'data:video/mp4;base64,' + base64.b64encode(open(o, 'rb').read()).decode()
+media = {f'media/{f}': film(f) for f in sorted(os.listdir(os.path.join(ROOT, 'media'))) if '_dark.' in f or f.startswith('film_')}
 html = html.replace('<body>', '<body>\n<script>window.__media=' + json.dumps(media) + ';window.__tok=' + json.dumps(tok('')[1]) + '</script>', 1)
 html = re.sub(r'(src|href|content)="(img/[^"]+)"', lambda m: f'{m.group(1)}="{uri(m.group(2))}"', html)
 open(OUT, 'w', encoding='utf8').write(html)

@@ -224,10 +224,10 @@ a:hover .roll>span{transform:translateY(-1.25em)}
 .film::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(233,236,240,.08);pointer-events:none}
 .film video{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
 .film:hover video{transform:scale(1.025)}
-.film__play{position:absolute;left:28px;bottom:28px;width:72px;height:72px;border-radius:50%;background:#eef0f3;color:#0b0d10;font-size:21px;transition:transform .5s var(--ease)}
+.film__play{position:absolute;z-index:1;left:30px;bottom:30px;width:56px;height:56px;border-radius:50%;background:#eef0f3;color:#0b0d10;font-size:17px;transition:transform .5s var(--ease)}
 .film__play i{position:absolute;inset:0}
 .film:hover .film__play{transform:scale(1.08)}
-.film__cap{position:absolute;left:118px;bottom:28px;height:72px;align-items:center;font-weight:500;font-size:19px;letter-spacing:-.015em;display:flex;gap:10px}.film__cap b{font-weight:400;color:var(--ink-2)}
+.film__cap{position:absolute;left:22px;bottom:22px;height:72px;padding:0 28px 0 80px;border-radius:99px;background:rgba(18,20,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);align-items:center;font-weight:500;font-size:19px;letter-spacing:-.015em;display:flex;gap:10px}.film__cap b{font-weight:400;color:var(--ink-2)}
 .diff__list{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
 .diff__list button{display:block;width:100%;height:100%;padding:18px 20px 4px 0;border-top:1px solid var(--line);position:relative}
 .diff__list button::before{content:'';position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s var(--ease)}
@@ -330,7 +330,7 @@ a:hover .roll>span{transform:translateY(-1.25em)}
   .tk__txt{max-width:none;width:calc(100vw - var(--pad)*2)}
   .tk__link{left:calc(var(--c) + 12px);right:calc(var(--pad) + 4px)}.tk__link b{font-size:13px;white-space:normal;line-height:1.2}
   .tokens__row{padding-right:0}
-  .film{aspect-ratio:4/3}.film__play{left:18px;bottom:18px;width:60px;height:60px;font-size:18px}.film__cap{left:92px;bottom:18px;height:60px;font-size:17px}
+  .film{aspect-ratio:4/3}.film__play{left:20px;bottom:20px;width:44px;height:44px;font-size:14px}.film__cap{left:14px;bottom:14px;height:56px;padding:0 22px 0 62px;font-size:16px}
   .faq details p{padding-right:10px}
   .foot__cell{padding:24px var(--pad)}.foot__tag{border-right:0}.foot__bot{flex-direction:column;gap:6px}
   .end__in{padding-bottom:160px}
