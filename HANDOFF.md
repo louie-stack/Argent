@@ -10,12 +10,17 @@
 3. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and play the films there.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-28, round 13)
-- **Rounds 10 to 13 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+## Where we left off (2026-12-28, round 14)
+- **Rounds 10 to 14 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
 - To view: double-click `~/Desktop/Argent Homepage v2.html` (films inside it are 720p; the site serves 1080p),
   or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
 - Untracked, on this computer only: `gen/r9/` (round 9 page backup), `gen/r11/` (page files before round 12), `gen/tok/` (token coin sources).
   Ignored by git: `gen/film/tex/`, narration wavs in `gen/film/vo2/`.
+
+## Round 14: Louie's notes on round 13 (built, awaiting review)
+- LitVM and Argent icons 15% smaller. LTC question answered in two parts (bridge it / testnet) with links to LitVM's docs.
+  UNCONFIRMED wording: "Bridging real Litecoin isn't open yet" (from LitVM's Network Status page, 2026-12-28). Update it when the bridge opens.
+- FAQ is plain slate. The ending is a rounded blue panel with half a struck coin each side; the blue never blends into the page. Footer notch removed.
 
 ## Round 13: refinement
 - **One system** in `main.css :root`: `--t1` hero and ending, `--t2` section titles, `--t3` small titles, body 16px, content no wider than 1400px, 16/20px corners. Use these, do not add new sizes.
