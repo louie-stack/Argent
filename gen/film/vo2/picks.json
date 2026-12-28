@@ -17,12 +17,12 @@
  "launch3": "takes2\\launch3_23.wav",
  "launch4": "takes2\\launch4_7.wav",
  "launch5": "takes2\\launch5_23.wav",
- "diff1": "d3/house2/diff1_11.wav",
- "diff2": "d3/house2/diff2_7.wav",
- "hour1": "d3/house2/hour1_31.wav",
- "native1": "d3/house2/native1_11.wav",
- "machine1": "d3/house2/machine1_11.wav",
- "machine2": "d3/house2/machine2_31.wav",
- "machine3": "d3/house2/machine3_31.wav",
- "diff3": "d3/house2/diff3_31.wav"
+ "diff1": "d3/v_fenrir/diff1_31.wav",
+ "diff2": "d3/v_fenrir/diff2_11.wav",
+ "hour1": "d3/v_fenrir/hour1_5.wav",
+ "native1": "d3/v_fenrir/native1_11.wav",
+ "machine1": "d3/v_fenrir/machine1_7.wav",
+ "machine2": "d3/v_fenrir/machine2_7.wav",
+ "machine3": "d3/v_fenrir/machine3_7.wav",
+ "diff3": "d3/v_fenrir/diff3_7.wav"
 }

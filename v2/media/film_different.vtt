@@ -1,58 +1,58 @@
 WEBVTT
 
-00:00:01.600 --> 00:00:05.540
+00:00:01.400 --> 00:00:05.460
 On a lot of newer exchanges, people vote on where the rewards go.
 
-00:00:05.540 --> 00:00:08.062
+00:00:05.460 --> 00:00:08.779
 And the votes don't always land where the trading is.
 
-00:00:08.362 --> 00:00:10.342
+00:00:09.029 --> 00:00:10.909
 So Argent got rid of the vote.
 
-00:00:10.342 --> 00:00:12.277
+00:00:10.909 --> 00:00:12.842
 It follows the trading instead.
 
-00:00:12.760 --> 00:00:15.820
+00:00:13.242 --> 00:00:16.602
 Every hour, it checks which pools earned the most in fees,
 
-00:00:15.820 --> 00:00:17.940
+00:00:16.602 --> 00:00:19.442
 and sends more ARG their way.
 
-00:00:17.940 --> 00:00:19.400
+00:00:19.442 --> 00:00:20.902
 A busy pool gets more.
 
-00:00:19.400 --> 00:00:21.174
+00:00:20.902 --> 00:00:22.844
 A quiet one gets less.
 
-00:00:21.374 --> 00:00:23.494
+00:00:23.132 --> 00:00:25.772
 And those fees don't leave for some other chain.
 
-00:00:23.494 --> 00:00:26.571
+00:00:25.772 --> 00:00:29.232
 They're earned on LitVM, and they stay on LitVM.
 
-00:00:27.021 --> 00:00:28.921
+00:00:29.720 --> 00:00:31.740
 Then there's the ARGENT Machine.
 
-00:00:28.921 --> 00:00:31.541
+00:00:31.740 --> 00:00:34.780
 It starts out holding 19% of all ARG,
 
-00:00:31.541 --> 00:00:33.222
+00:00:34.780 --> 00:00:36.347
 locked from day one.
 
-00:00:33.422 --> 00:00:35.802
+00:00:36.635 --> 00:00:39.675
 Everything it earns goes into buying ARG,
 
-00:00:35.802 --> 00:00:37.162
+00:00:39.675 --> 00:00:41.195
 and that gets locked up too.
 
-00:00:37.162 --> 00:00:38.482
+00:00:41.195 --> 00:00:42.915
 It buys. It locks.
 
-00:00:38.482 --> 00:00:39.793
+00:00:42.915 --> 00:00:44.356
 And it never sells.
 
-00:00:40.060 --> 00:00:42.783
+00:00:44.742 --> 00:00:48.127
 So the more people use Argent, the more it buys.
 
-00:00:43.333 --> 00:00:46.734
+00:00:48.527 --> 00:00:51.940
 That's Argent. Litecoin, with a market of its own.
