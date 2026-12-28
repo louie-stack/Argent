@@ -340,3 +340,5 @@ UNCONFIRMED: veARG dial keys = 6 months of the lock (one per month) is my visual
   `v2/img/trust/` are unused but kept.
 - Bundle: unused real-time 3D modules dropped and coin maps shipped as 1536 WebP: 17.5 MB -> 6.05 MB.
 - TODO: og.jpg (social share image) still shows the old A; regenerate.
+
+- **Round 15b (2026-12-28), his review of the film:** direction good; voice (house2) rejected; some words did not fit their scenes. Words fixed in `gen/film/different.js` (clear ground, no descenders into the floor, headlines on the coin follow its rim). Five narrator options (`vo2/d3/v_*`) are on his Desktop. NEXT: his pick, record all 8 lines in it, retime (PACE + times.py + bed.py), render, mux. The film in `v2/media` is still the old version.
