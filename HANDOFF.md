@@ -1,7 +1,7 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Louie has not reviewed round 12 (2026-12-28 afternoon) yet.** Get his notes, discuss first, then build.
+1. **Louie saw round 12 and said it looked big, clumsy and sloppy; round 13 is the answer and he has not reviewed it yet.** Get his notes, discuss first, then build.
 2. Questions still open:
    - Do the film voice and music sound right? They were only checked by transcript and level meter.
    - Tell Argent why the practice swap they asked for became a film button (see round 12), when the new version is sent.
@@ -10,12 +10,20 @@
 3. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and play the films there.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-28, round 12)
-- **Rounds 10, 11 and 12 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+## Where we left off (2026-12-28, round 13)
+- **Rounds 10 to 13 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
 - To view: double-click `~/Desktop/Argent Homepage v2.html` (films inside it are 720p; the site serves 1080p),
   or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
 - Untracked, on this computer only: `gen/r9/` (round 9 page backup), `gen/r11/` (page files before round 12), `gen/tok/` (token coin sources).
   Ignored by git: `gen/film/tex/`, narration wavs in `gen/film/vo2/`.
+
+## Round 13: refinement
+- **One system** in `main.css :root`: `--t1` hero and ending, `--t2` section titles, `--t3` small titles, body 16px, content no wider than 1400px, 16/20px corners. Use these, do not add new sizes.
+- Everything smaller and calmer: buttons, menu, cards, labels. Fewer hero coins, and they keep the same size on big screens (`size()` in `coins.js`).
+- **A thousand ARG**: one Litecoin beside a block of exactly 1,000 ARG coins (25 stacks of 40). 999 are built in `coin3d.js` (`stack`, `build`) as you scroll; the coin that falls from the hero is number 1,000 and stays there. The old layout with the supply figures either side was called basic and poor.
+- **Film preview** (`loop` in `gen/film/films.js`) is now dry: one ARG coin, others passing behind it. FAQ wave lines removed. No water below the hero except inside the films.
+- Do not put CSS masks on the icon videos: they froze the first scroll for about a second. `tools/hitch.js` finds pauses like that. `tools/full.py` photographs the page at any size.
+- Louie's own screen shows the page at about 1536x776. Always check that size.
 
 ## Round 12: the page now (this replaces the page order described under round 10)
 Boxed hero -> A thousand ARG -> Fifteen years (three icons) + "Do I need to move my Litecoin?" -> Three ways -> What makes Argent different ->

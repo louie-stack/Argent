@@ -1,0 +1,10 @@
+// node tools/hitch.js [url]: what the page is doing during its longest pause on a first scroll
+const { chromium } = require('C:/Users/Graph/litvm-mobile-qa/node_modules/playwright-core');
+(async () => { const b = await chromium.launch({ executablePath: 'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const p = await (await b.newContext({ viewport: { width: 1536, height: 776 } })).newPage(); p.on('pageerror', e => console.log('ERR', e.message)); p.on('crash', () => console.log('CRASH'));
+  await p.addInitScript(() => { window.__L = []; const W = WebGL2RenderingContext.prototype; for (const f of ['linkProgram', 'getProgramParameter', 'getProgramInfoLog', 'texImage2D', 'texSubImage2D', 'generateMipmap', 'bufferData', 'bufferSubData', 'drawElements', 'drawElementsInstanced', 'compileShader', 'getShaderInfoLog', 'getUniformLocation', 'getActiveUniform', 'texStorage2D']) { const o = W[f]; W[f] = function (...a) { const t = performance.now(), r = o.apply(this, a), d = performance.now() - t; if (d > 8) __L.push([Math.round(t), f, Math.round(d), this.canvas.id || 'hero']); return r; }; }
+    let l = performance.now(); (function g(n) { if (n - l > 60) __L.push([Math.round(l), 'FRAME', Math.round(n - l), Math.round(scrollY)]); l = n; requestAnimationFrame(g); })(l); });
+  if (process.env.CSS) await p.addInitScript(c => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = c; document.head.append(s); }), process.env.CSS);
+  await p.goto(process.argv[2] || 'http://127.0.0.1:5191/'); await p.waitForTimeout(7000); const pre = await p.evaluate(() => __L.splice(0)); if (process.env.V) console.log('before', JSON.stringify(pre));
+  for (let i = 0; i < 40; i++) { await p.mouse.wheel(0, 160); await p.waitForTimeout(60); } await p.waitForTimeout(600);
+  console.log((process.env.CSS || 'as is').slice(0, 60).padEnd(62), (await p.evaluate(() => __L)).filter(x => x[2] > 99).map(x => x[1] === 'FRAME' ? x[2] + '@' + x[3] : x.join(':')).join(' ')); await b.close(); })();

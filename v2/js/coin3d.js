@@ -1,5 +1,5 @@
 // The struck coins, drawn in one fixed overlay.
-// 1. The ARG coin: one of the coins in the hero box (coins.js moves it) until you scroll, then it falls out and lands between the two supplies.
+// 1. The ARG coin: one of the coins in the hero box (coins.js moves it) until you scroll, then it falls out and completes a block of a thousand.
 // 2. The token family (LTC, zkLTC, ARG, veARG, LITVM): one coin per [data-tok] anchor.
 import * as THREE from '../vendor/three.module.min.js';
 import { studioEnv } from './coins.js';
@@ -70,9 +70,9 @@ export function initCoin3d(canvas) {
   // prepared in quiet moments after load, one texture a frame, so nothing hitches when the row arrives
   const tokSec = $('#tokens'), warm = [], dry = []; let warmed = false;
   async function prewarm() {
-    if (warmed) return; warmed = true; mintTokens(); const seen = new Set();
+    if (warmed) return; warmed = true; mintTokens(); stack(); const seen = new Set();
     scene.traverse(o => [].concat(o.material || []).forEach(m => ['normalMap', 'roughnessMap'].forEach(k => m[k] && seen.add(m[k]))));
-    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); coin.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g));
+    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); coin.visible = pile.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g), pile);
   }
   if (tokSec) { setTimeout(() => (window.requestIdleCallback || setTimeout)(prewarm), 2600); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { prewarm(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(tokSec); }
 
@@ -86,24 +86,77 @@ export function initCoin3d(canvas) {
   const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, ss = x => { x = cl(x); return x * x * (3 - 2 * x); }, L = (a, b, k) => a + (b - a) * k;
   const put = (o, x, y, r) => { o.position.set((x - vw / 2) * wpp, (vh / 2 - y) * wpp, 0); o.scale.setScalar(r * wpp); };
 
-  const land = $('[data-coin=supply]'), TAU = Math.PI * 2, Qa = new THREE.Quaternion(), Qb = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(1, 0, 0);
-  let t = 0, last = performance.now(), turn = 0, since = 0, down = false, dip = 0, dv = 0;
-
+  // ---- one Litecoin beside a thousand ARG: 25 stacks of 40. 999 are here; the coin that falls from the box is the last one ----
+  const land = $('[data-coin=supply]'), pileN = $('#pileN'), lbl = land ? [...land.querySelectorAll('.pile__l')] : [], TAU = Math.PI * 2, UP = new THREE.Vector3(0, 1, 0);
+  const Qa = new THREE.Quaternion(), Qb = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(1, 0, 0), P = new THREE.Vector3(), M4 = new THREE.Matrix4(), S3 = new THREE.Vector3();
+  const pile = new THREE.Group(), YAW = .62, PITCH = .44, GAP = 2.07, LAY = .178, SIDE = 5, TALL = 40, flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -YAW));
+  const cells = [], lastAt = new THREE.Vector3(), W_UNITS = 19.4, H_UNITS = 13.4; let block = null, ltc = null, built = -1; pile.visible = false; scene.add(pile);
+  {
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, m = (SIDE - 1) / 2;
+    for (let y = 0; y < TALL; y++) for (let a = 0; a < SIDE; a++) for (let b = 0; b < SIDE; b++) {
+      const top = y === TALL - 1, j = top ? 0 : .014, edge = Math.max(Math.abs(a - m), Math.abs(b - m)) === m;
+      cells.push({ x: (a - m) * GAP + (rnd() - .5) * j, z: (b - m) * GAP + (rnd() - .5) * j, y: (y + .5) * LAY, at: (y + (SIDE - 1 - b + a) * .3 + rnd() * .6) / (TALL + 3), tone: (top ? 1 : edge ? .9 + rnd() * .1 : .3) * (.7 + .3 * y / TALL), spin: top ? 0 : rnd() * TAU });
+    }
+    // the empty place: the near corner of the top layer
+    let k = 0, best = -1e9; cells.forEach((c, i) => { const n = c.y * 100 + c.z * Math.cos(YAW) - c.x * Math.sin(YAW); if (n > best) { best = n; k = i; } });
+    const c = cells.splice(k, 1)[0]; lastAt.set(c.x, c.y, c.z);
+  }
+  function stack() {
+    if (block || !land) return;
+    const RS = 72, g = new THREE.CylinderGeometry(1, 1, .174, RS, 3);
+    { // a struck rim: both edges are cut back a little, so every coin in a stack catches one even line of light
+      const q = g.attributes.position, n = g.attributes.normal, side = (RS + 1) * 4;
+      for (let i = 0; i < q.count; i++) {
+        const row = i < side ? Math.floor(i / (RS + 1)) : -1, cut = row < 0 || row === 0 || row === 3 ? .965 : 1; q.setX(i, q.getX(i) * cut); q.setZ(i, q.getZ(i) * cut);
+        if (row === 1 || row === 2) q.setY(i, row === 1 ? .052 : -.052);
+        if (row === 0 || row === 3) { const v = new THREE.Vector3(n.getX(i), row ? -1.1 : 1.1, n.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+      }
+    }
+    g.rotateX(Math.PI / 2);
+    { const n = g.attributes.normal, q = g.attributes.position; for (let i = 0; i < n.count; i++) if (Math.abs(n.getZ(i)) > .95) { const v = new THREE.Vector3(q.getX(i) * .15, q.getY(i) * .15, Math.sign(n.getZ(i))).normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
+    const mats = mk(argF, argB).material; mats.forEach((m, i) => { m.envMap = room; m.envMapIntensity = 1.35; m.color.set('#e8ebf0'); if (i) m.normalScale.set(1, 1); });
+    block = new THREE.InstancedMesh(g, mats, cells.length); block.frustumCulled = false; const col = new THREE.Color();
+    cells.forEach((c, i) => block.setColorAt(i, col.setScalar(c.tone))); pile.add(block);
+    const t = { k: 'ltc' }, tx = [F(`img/tok_${t.k}_n.webp`), F(`img/tok_${t.k}_r.webp`)]; ltc = mk(tx, tx); ltc.geometry = coin.geometry; ltc.material.forEach(m => { m.envMap = room; m.envMapIntensity = 1.35; });
+    ltc.quaternion.copy(flat); ltc.position.set(-9.6, LAY / 2, 6).applyAxisAngle(UP, -YAW); pile.add(ltc);
+    // soft contact shadows
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(8,10,14,.85)'); gr.addColorStop(.55, 'rgba(8,10,14,.5)'); gr.addColorStop(1, 'rgba(8,10,14,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    const sm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, fog: false, toneMapped: false });
+    const sh = (s, p) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(s, s), sm); o.rotation.x = -Math.PI / 2; o.position.set(p.x, -.02, p.z); o.renderOrder = -1; pile.add(o); };
+    sh(19, { x: .4, z: .4 }); sh(3.4, ltc.position);
+  }
+  function build(p) {
+    p = Math.round(p * 1000) / 1000; if (p === built) return; built = p; let n = 0;
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i], q = cl((p - c.at * .93) / .07), d = 1 - q; if (q > .5) n++;
+      P.set(c.x, c.y + d * d * 2.2, c.z); Qa.copy(flat); if (c.spin) Qa.multiply(Qb.setFromAxisAngle(S3.set(0, 0, 1), c.spin));
+      block.setMatrixAt(i, M4.compose(P, Qa, S3.setScalar(q <= 0 ? 0 : Math.min(1, .4 + q * 1.2))));
+    }
+    block.instanceMatrix.needsUpdate = true; build.n = n;
+  }
+  let t = 0, last = performance.now(), shown = -1;
   function travel(dt) {
-    const run = window.__runner, sr = land.getBoundingClientRect(); if (!run || !run.on || sr.bottom < -80) { coin.visible = false; return; }
-    const br = run.canvas.getBoundingClientRect(), R1 = sr.height / 2, supX = sr.left + sr.width / 2, supY = sr.top + R1;
-    const len = Math.max(1, supY + scrollY - vh * .52), k = cl(scrollY / len), fall = Math.pow(k, 2.2), sway = ss(k);
-    // starts exactly where the liquid has carried it, then gravity takes over
+    const run = window.__runner, sr = land.getBoundingClientRect(); if (!run || !run.on || sr.bottom < -80) { coin.visible = pile.visible = false; return; }
+    const br = run.canvas.getBoundingClientRect(), r1 = Math.min(sr.width / W_UNITS, (sr.height - 34) / H_UNITS);
+    const len = Math.max(1, sr.top + scrollY + sr.height * .5 - vh * .54), k = cl(scrollY / len), fall = Math.pow(k, 2.2), sway = ss(k);
+    // the block, standing in its place on the page
+    pile.visible = sr.top < vh + 60; if (pile.visible) stack();
+    pile.position.set((sr.left + sr.width / 2 + r1 * 1.95 - vw / 2) * wpp, (vh / 2 - (sr.bottom - 34 - r1 * 3.5)) * wpp, -5 * wpp * 40); pile.scale.setScalar(r1 * wpp);
+    pile.rotation.set(PITCH + my * .1, YAW + mx * .22 + (still ? 0 : Math.sin(t * .3) * .035), 0); pile.updateMatrixWorld();
+    if (pile.visible && block) {
+      build(cl((k - .4) / .56));
+      const n = k >= 1 ? 1000 : Math.min(999, build.n); if (n !== shown && pileN) { shown = n; pileN.textContent = n.toLocaleString('en-US'); }
+      const lx = o => { P.copy(o).applyMatrix4(pile.matrixWorld).project(camera); return (P.x * .5 + .5) * vw - sr.left; };
+      if (lbl[0]) { lbl[0].style.left = lx(ltc.position) + 'px'; lbl[1].style.left = lx(S3.set(0, 0, 0)) + 'px'; }
+    }
+    // starts exactly where the box has carried it, then gravity takes over; it lands in the one empty place and stays there
     const x0 = br.left + run.u * br.width, y0 = br.top + run.v * br.height, r0 = run.r * br.height;
-    // touching down: a small, heavy settle
-    if (k >= .985 && !down) { down = true; since = t; dv = 170; } else if (k < .9) down = false;
-    dv += (-dip * 60 - dv * 7) * dt; dip += dv * dt;
-    coin.visible = true; put(coin, L(x0, supX, sway), L(y0, supY, fall) + (down ? dip + Math.sin(t * 1.1) * 3 : 0), L(r0, R1, sway));
-    // rests on the A, then turns once to show its reverse
-    turn += ((down && t - since > 1.8 ? 1 : 0) - turn) * .04;
-    E.set(-.08 + my * .25, Math.sin(t * .45) * .1 + ss(turn) * Math.PI + mx * .35, 0); Qa.copy(run.q).slerp(Qb.setFromEuler(E), sway);
+    P.copy(lastAt).applyMatrix4(pile.matrixWorld); const zz = P.z, kz = (D - zz) / D; P.project(camera);
+    const x1 = (P.x * .5 + .5) * vw, y1 = (.5 - P.y * .5) * vh, x = L(x0, x1, sway), y = L(y0, y1, fall), z = L(0, zz, sway), kk = (D - z) / D;
+    coin.visible = true; coin.position.set((x - vw / 2) * wpp * kk, (vh / 2 - y) * wpp * kk, z); coin.scale.setScalar(L(r0, r1 / kz, sway) * wpp * kk);
+    Qa.copy(run.q).slerp(Qb.setFromRotationMatrix(M4.extractRotation(pile.matrixWorld)).multiply(flat), sway);
     if (k < 1) Qa.premultiply(Qb.setFromAxisAngle(X, -fall * TAU)); coin.quaternion.copy(Qa);
-    scene.fog.density = (1 - sway) * .0097; coin.material.forEach(m => { m.envMapIntensity = 1.15 + sway * .3; });
+    scene.fog.density = (1 - sway) * .0097; coin.material.forEach(m => { m.envMapIntensity = 1.15 + sway * .2; });
   }
 
   function tokens() {
@@ -128,7 +181,7 @@ export function initCoin3d(canvas) {
       renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); for (const y of [0, Math.PI]) { g.rotation.set(0, y, 0); renderer.render(scene, camera); } renderer.setScissorTest(false); g.visible = false; coin.visible = v;
     }
     travel(dt); tokens();
-    const any = coin.visible || toks.some(o => o.g && o.g.visible);
+    const any = coin.visible || pile.visible || toks.some(o => o.g && o.g.visible);
     if (any || !blank) renderer.render(scene, camera); blank = !any;
     requestAnimationFrame(frame);
   }
