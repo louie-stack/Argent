@@ -1,0 +1,3 @@
+# round 15: the three "Fifteen years of Litecoin" icons, objects still, one pass of light. Renders: chain.py -> ../out/st_<name>
+M=~/Desktop/Argent/v2/media
+for w in ltc litvm argent; do ( T=../out/enc_$w; rm -rf $T; BOX=$(cat ../out/box_$w.txt) AZURE=1 FEATHER=25 SAT=.46 python comp.py ../out/st_$w 1c2026 $T; ffmpeg -y -loglevel error -framerate 24 -i $T/f%04d.png -vf "tpad=stop_mode=clone:stop=42,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 19 -tune film -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an $M/chain_${w}_dark.mp4; python -c "import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2], quality=88)" $T/f0053.png $M/chain_${w}_dark.jpg ) & done; wait

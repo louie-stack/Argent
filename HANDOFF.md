@@ -1,7 +1,7 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Louie saw round 12 and said it looked big, clumsy and sloppy; round 13 is the answer and he has not reviewed it yet.** Get his notes, discuss first, then build.
+1. **Round 15 is awaiting his review**: still icons and the remade "What makes Argent different" film. Get his notes on it, then discuss the Trade, Earn and Launch films.
 2. Questions still open:
    - Do the film voice and music sound right? They were only checked by transcript and level meter.
    - Tell Argent why the practice swap they asked for became a film button (see round 12), when the new version is sent.
@@ -10,12 +10,23 @@
 3. When he says push: `git push origin main`, then check https://argent-chi.vercel.app and play the films there.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-28, round 14)
-- **Rounds 10 to 14 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+## Where we left off (2026-12-28, round 15)
+- **Rounds 10 to 15 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
 - To view: double-click `~/Desktop/Argent Homepage v2.html` (films inside it are 720p; the site serves 1080p),
   or `node tools/serve.js 5191` and open http://127.0.0.1:5191/.
 - Untracked, on this computer only: `gen/r9/` (round 9 page backup), `gen/r11/` (page files before round 12), `gen/tok/` (token coin sources).
   Ignored by git: `gen/film/tex/`, narration wavs in `gen/film/vo2/`.
+
+## Round 15: still icons, and the big film remade (built, awaiting review)
+- **Icons**: objects never move now, only one pass of light. `gen/kit/chain.py` -> `gen/out/st_*` -> `bash gen/kit/run_icons15.sh` (same framing and blue as before; shadows fade before the frame edge).
+- **"What makes Argent different" remade from nothing** (script, voice, music, every shot). The other three films are untouched until Louie has reviewed this one. He saw the first 16 s on 2026-12-28 and liked the direction.
+  - One connected world: votes fall in a cold room -> an ARG coin rolls through and clears them -> a stage that is a LitVM coin, with six pools as a clock ->
+    fees that never leave its edge -> the Machine rises through the middle -> 19 of 100 coins -> locked -> buys, locks, never sells -> everything at once -> the name.
+  - Scenes: `gen/film/different.js`. New parts in `world.js`: `letters` (real 3D headlines, outlines from `letters.py`), `stage`, `dish`, `vote`. No liquid, no flat colour slides.
+  - Voice: Chatterbox's own built-in voice (MIT licence), setting `house2` in `vo2/d3/gen.py`. Louie liked the more human delivery of the first try but ruled that voice out: it is used on another client's film. Do not go back to `mic`, or to the old `liam` one. Script `vo2/d3/lines.py`, scores `score.py`, then `vo2/prep.py`.
+  - Music: Pixabay 641826, cut on its own bars by `vo2/d3/bed.py` so its hits land on "Every hour", the finale and the logo. Its own silent moments are filled with other bars. Changing line gaps (PACE in `film.js`) moves the hits: rerun `bed.py`.
+  - Render in 8 s pieces: `bash gen/film/parts.sh different <dir> 18 0 1 2 3 4 5 6`, join them, then `mux.py`.
+- UNCONFIRMED: "On a lot of newer exchanges, people vote on where the rewards go. And the votes don't always land where the trading is." (my wording of the comparison in Argent's docs). Voice and music were checked by transcript and meters, not by ear.
 
 ## Round 14: Louie's notes on round 13 (built, awaiting review)
 - LitVM and Argent icons 15% smaller. LTC question answered in two parts (bridge it / testnet) with links to LitVM's docs.

@@ -1,4 +1,4 @@
-# Narration, round 11. Plain words, full sentences. Facts: research/live docs (emissions, veARG, Machine, Creator).
+# Narration. trade / earn / launch: round 11. The "different" film: round 15 (takes in d3/). Facts: research/live docs (emissions, veARG, Machine, Creator).
 L = {
  'trade1': "Say you have some Litecoin, and you want to trade it for something else.",
  'trade2': "Normally, you would need to find somebody who wants the other side of that deal. Here, you trade with a pool instead.",
@@ -18,12 +18,12 @@ L = {
  'launch3': "Then you open its first pool, and from that moment, anybody can buy it or sell it.",
  'launch4': "In a creator pool you choose the fee on every trade, and you can keep up to ninety percent of it.",
  'launch5': "So when people trade your token, you get paid, for as long as they keep trading.",
- 'diff1': "Every exchange has rewards to give out. On most of the new ones, people vote on where those rewards should go.",
- 'diff2': "Argent does not hold a vote. It looks at what people really use.",
- 'hour1': "Every hour, it measures the fees that each pool has earned, and it sends more A R G to the busy ones.",
- 'native1': "Those fees do not leave for another chain. They stay on Lit V M, and they go back to the people who use it.",
- 'machine1': "And then there is the Argent Machine. It started with nineteen percent of all A R G, locked away on day one.",
- 'machine2': "Everything it earns is spent on more A R G, and it locks that away too. It never sells.",
+ 'diff1': "On a lot of newer exchanges, people vote on where the rewards go. And the votes don't always land where the trading is.",
+ 'diff2': "So Argent got rid of the vote. It follows the trading instead.",
+ 'hour1': "Every hour, it checks which pools earned the most in fees, and sends more A R G their way. A busy pool gets more. A quiet one gets less.",
+ 'native1': "And those fees don't leave for some other chain. They're earned on Lit V M, and they stay on Lit V M.",
+ 'machine1': "Then there's the Argent Machine. It starts out holding nineteen percent of all A R G, locked from day one.",
+ 'machine2': "Everything it earns goes into buying A R G, and that gets locked up too. It buys. It locks. And it never sells.",
  'machine3': "So the more people use Argent, the more it buys.",
- 'diff3': "This is Argent. Litecoin, with a market of its own.",
+ 'diff3': "That's Argent. Litecoin, with a market of its own.",
 }

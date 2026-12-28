@@ -50,18 +50,11 @@ kit.render_setup(560, 480, samples)
 
 # a narrow light strip that travels across the set once per loop: a glint, not a turn
 glint = kit.emitter_plane((.6, 5), (-6, -2.8, 1.2), (90, 0, 0), 40, (1, 1, 1), name='glint')
-if which == 'litvm':
-    blue_piece = obs[1]; b0 = blue_piece.location.copy()
-
 def update(t, f):
     ph = 2 * math.pi * t
     root.rotation_euler = (0, 0, base_rz)
     e = .5 - .5 * math.cos(math.pi * min(1, t / .55))           # glint crosses in the first 55% then rests off-frame
     glint.location = (-6 + 12 * e, -2.8, 1.2)
-    if which == 'argent':
-        root.location = (0, 0, .05 * math.sin(ph))
-    elif which == 'litvm':
-        k = max(0, math.sin(math.pi * min(1, max(0, (t - .5) / .45)))) ** 2   # slides out, then clicks home
-        blue_piece.location = (b0.x + .1 * k, b0.y, b0.z + .1 * k)
+    # round 15: the objects themselves never move, only the light does
 
-kit.render_frames(update, N, outdir, still=still)
+kit.render_frames(update, N, outdir, end=min(N, 54), still=still)      # from frame 53 the light is off the set: comp holds the last one

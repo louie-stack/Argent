@@ -22,3 +22,13 @@ gen/film/tex/
 gen/film/vo2/takes2/
 gen/film/vo2/cut/
 gen/film/vo2/*.wav
+gen/film/vo2/d3/**/*.wav
+gen/film/vo2/d3/old/
+gen/film/vo2/d3/*.txt
+gen/film/vo2/d3/*.err
+gen/film/vo2/d3/*.log
+gen/film/vo2/d3/score*.json
+gen/r9/
+gen/r11/
+gen/r15/
+gen/tok/

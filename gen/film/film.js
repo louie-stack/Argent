@@ -1,8 +1,8 @@
-import { makeWorld } from './world.js'; import { FILMS } from './films.js';
+import { makeWorld } from './world.js'; import { FILMS } from './films.js'; import { different } from './different.js'; FILMS.different = different;
 const q = new URLSearchParams(location.search), f = q.get('f'), get = u => fetch(u).then(r => r.ok ? r.json() : {}).catch(() => ({})), WORDS = await get('/__film/vo2/words.json'), LEN = await get('/__film/vo2/len.json'), TXT = await get('/__film/vo2/text.json');
 // one narration line after another: gaps are tight, so nothing on screen waits for the voice
-const GAP = .5, HEAD = 1.75, TAIL = 2.9, order = { trade: /^trade/, earn: /^earn/, launch: /^launch/, different: /^(diff|hour|native|machine)/ }[f], beats = {}; let t = HEAD;
-for (const k of Object.keys(TXT).filter(k => order && order.test(k))) { const n = LEN[k] || TXT[k].split(' ').length / 2.75; beats[k] = [t, t + n]; t += n + GAP; } beats.end = t - GAP;
+const PACE = { different: { head: 1.6, tail: 4.5, gaps: { diff1: .6, diff2: .783, hour1: .5, native1: .75, machine1: .5, machine2: .567, machine3: .85 } } }[f] || {}, GAP = .5, HEAD = PACE.head || 1.75, TAIL = PACE.tail || 2.9, order = { trade: /^trade/, earn: /^earn/, launch: /^launch/, different: /^(diff|hour|native|machine)/ }[f], beats = {}; let t = HEAD;
+for (const k of Object.keys(TXT).filter(k => order && order.test(k))) { const n = LEN[k] || TXT[k].split(' ').length / 2.75; beats[k] = [t, t + n]; t += n + (PACE.gaps?.[k] || GAP); beats.end = beats[k][1]; }
 // when a word is spoken: at('trade4', 'see') -> seconds (n = which occurrence)
 const at = (k, w, n = 0) => { const s = WORDS[k], T = TXT[k].toLowerCase().replace(/[^a-z ]/g, '').split(' '); let c = -1; if (s) for (const [a, , x] of s) if (x.toLowerCase().replace(/[^a-z]/g, '') === w && ++c === n) return beats[k][0] + a; c = -1; const i = T.findIndex(x => x === w && ++c === n); return beats[k][0] + (i < 0 ? .3 : i / T.length) * (beats[k][1] - beats[k][0]); };
 const w = await makeWorld(document.getElementById('c')), F = FILMS[f](w, beats, at), len = F.len || beats.end + TAIL, o = document.getElementById('o'), g = o.getContext('2d', { willReadFrequently: false });
