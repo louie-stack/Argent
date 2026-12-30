@@ -7,7 +7,7 @@ export function earn(w, b, at) {
   const sA = coins(8, 'zkltc', .85), sB = coins(8, 'usdc', .85), T1 = w.letters('Earn fees', .98);
   const P = K.bigPool('zkltc', 'usdc'), sw = K.swaps(12, ['zkltc', 'usdc']), cA = w.coin('zkltc', 1.15), cB = w.coin('usdc', 1.15), T2 = w.letters('Two tokens', 1.05), T3 = w.letters('Your share', .98), mineD = w.dish(1), mine = coins(12, ['usdc', 'zkltc'], .6), bits = coins(30, ['usdc', 'zkltc'], .17);
   const D3 = [0, 1, 2].map(() => w.dish(1.3)), D3c = [0, 1, 2].map(() => coins(8, ['zkltc', 'usdc'], .38)), D3s = [1.6, 4, 11].map(n => coins(Math.ceil(n), 'usdc', .48)), sws = [2, 5, 14].map(n => K.swaps(n, ['zkltc', 'usdc'], .27)), T4 = w.letters('Busier earns more', .8);
-  const xd = w.dish(1.55), xs = coins(24, 'arg', .5), xb = coins(6, ['zkltc', 'usdc'], .4), T5 = w.letters('Extra ARG', 1.0);
+  const xd = w.dish(1.55), xs = coins(24, 'arg', .5), xb = coins(6, ['zkltc', 'usdc'], .4), T5 = w.letters('Extra ARG', .9);
   const arg = w.coin('arg', 1.15), ring = w.collar(1.58), T6 = w.letters('6 months', 1.08);
   const GA = [24, 56, 88, 120, -120, -88, -56, -24].map(d => d / 360 * TAU), GR = 5.0, gd = GA.map(() => w.dish(.78)), gc = GA.map((_, i) => coins(6, i % 2 ? ['usdc', 'litvm'] : ['zkltc', 'usdc'], .24)), ped = w.dish(1.5), fee = coins(56, ['usdc', 'zkltc'], .18), T7 = w.letters('A share of it all', .98);
   const pd = w.dish(1.5), pc = coins(14, ['zkltc', 'usdc'], .4), T8 = w.letters('Do both', 1.05);

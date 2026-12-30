@@ -6,8 +6,8 @@ export function launch(w, b, at) {
   const l4 = b.launch4[0], cre = at('launch4', 'creator'), cho = at('launch4', 'choose'), l5 = b.launch5[0], nin = at('launch5', 'ninety'), you5 = at('launch5', 'you'), l6 = b.launch6[0], trd = at('launch6', 'trade'), l7 = b.launch7[0], pl7 = at('launch7', 'pool'), sh7 = at('launch7', 'share'), l8 = b.launch8[0], lau = at('launch8', 'creating');
   const Y = w.coin('yours', 1.2), M = [Y.m.material[1], Y.m.material[2]].map(w.blankable), T1 = w.letters('Your token', 1.05), T2 = w.letters('No market', 1.2), T3 = w.letters('A market', .96), dh = w.dish(1.7);
   const P = K.bigPool('yours', 'zkltc'), sw = K.swaps(14, ['zkltc', 'yours']), T4a = w.letters('Your token', .78), T4b = w.letters('Litecoin', .78), T5 = w.letters('Live', 1.15);
-  const cd = w.dish(1.6), cs = coins(6, 'yours', .95), T6 = w.letters('Creator', 1.25), F = [1, 2, 3, 4, 5].map(n => w.letters(n + '% fee', 1.45)), fee = t => { const u = cl((t - cho + .15) / 2.3); return u < .5 ? L(1, 5, ease(u / .5)) : L(5, 3, ease((u - .55) / .45)); };
-  const T7 = w.letters('Up to 90%', .7), ten = coins(10, 'zkltc', .5), last = w.coin('arg', .5), big = w.dish(3.1);
+  const cd = w.dish(1.6), cs = coins(6, 'yours', .95), T6 = w.letters('Creator', 1.25), F = [1, 2, 3, 4, 5].map(n => w.letters(n + '% fee', 1.3)), fee = t => { const u = cl((t - cho + .15) / 2.3); return u < .5 ? L(1, 5, ease(u / .5)) : L(5, 3, ease((u - .55) / .45)); };
+  const T7 = w.letters('Up to 90%', .6), ten = coins(10, 'zkltc', .5), last = w.coin('arg', .5), big = w.dish(3.1);
   const od = w.dish(1.5), sw2 = K.swaps(16, ['zkltc', 'yours'], .33), pay = coins(22, 'zkltc', .72), pd = w.dish(1.1), bits = coins(34, 'zkltc', .18), T8 = w.letters('More trades', .86);
   const Q = ['Your token.', 'Your pool.', 'Your share.'].map(s => w.letters(s, 1.12));
   const blank = v => M.forEach(m => { m.userData.k.value = v; });

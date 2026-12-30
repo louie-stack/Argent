@@ -1,7 +1,7 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Get Louie's notes on round 18** (2026-12-30): new page order, card names, two new card loops, Earn fees and Create a pool films changed.
+1. **Get Louie's notes on rounds 18 and 19** (2026-12-30): new page order, card names, two new card loops, Earn fees and Create a pool films changed.
 2. When he says push: `git push origin main` (this publishes the live site), then check https://argent-chi.vercel.app and play all four films there.
 3. Questions for Argent:
    - **Why 19% for the ARGENT Machine?** Their docs give the share (15.96B of 84B ARG) but no reason for that number. The film and a new FAQ answer state it; neither explains it.
@@ -10,21 +10,26 @@
    - $850M+ (DefiLlama): click defillama.com/protocol/giga once, it blocks our automated check.
    - Is @Argent_DEX the right X account? Can they confirm the zkLTC and LITVM descriptions, say plainly why veARG exists, and send a vector logo?
    - LitVM's wording for "Bridging real Litecoin isn't open yet".
-4. Voice: Louie wondered about a different narrator. Nothing was changed; he decides.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-30, round 18)
-- **Rounds 10 to 18 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+## Where we left off (2026-12-30, round 19)
+- **Rounds 10 to 19 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
 - To view: double-click `Argent Homepage v2.html` in the folder above this one (one file, rebuilt by `python tools/bundle2.py`),
   or `node tools/serve.js 5191` and open http://127.0.0.1:5191/. Copies of the films are in "Argent voice options" beside it.
 - On this computer only, ignored by git: `gen/r9/`, `gen/r11/`, `gen/r15/`, `gen/r17/` (page and film backups), `gen/tok/`, `gen/out/` (renders), `gen/film/tex/`, narration wavs, `gen/film/vo2/d3/music/`.
+
+## Round 19: new narrator in all four films (2026-12-30)
+- Louie picked option 3 of six new voices, "Even American man": **`v_echo`** in `gen/film/vo2/d3/gen.py`. It replaces `v_fenrir` everywhere. Scripts, music and scenes are unchanged; every shot is re-timed to the new read.
+- `gen/film/run19.sh <film> <seconds>` renders one film from start to finish. `vo2/retime_diff.py` keeps the main film's lines on its music hits, so its `bed.wav` did not change. `vo2/d3/score1.py` checks takes and keeps its results if stopped.
+- Three headlines are slightly smaller so they clear what stands beside them: "3% fee", "Up to 90%", "Extra ARG".
+- Lengths: Trade 47 s, Earn fees 48 s, Create a pool 46 s, What makes Argent different 56 s. The old-voice films are in `gen/r18/` (this computer only).
 
 ## Round 18: what changed (from team feedback)
 - **Page order**: hero -> three ways -> What makes Argent different -> Every token has one job -> A thousand ARG -> Trace it -> Fifteen years + the Litecoin question -> FAQ -> testnet. Menu follows it. This replaces the order under round 12.
 - **Card names**: Trade and swap / Earn fees / Create a pool (were Trade, Earn, Launch). "Launch" suggested Argent makes tokens. It does not: you bring a token and open a pool. The last two link to the app's Liquidity page, which has its "Create pool" button. The film key is still `launch` in the code.
 - **Card loops**: `pool` and `create` in `gen/kit/cards.py`, both on the same footprint as the Trade plinth so the three cards sit level. `bash gen/kit/run_cards18.sh` renders and encodes them. The minting press and the bowl are gone from the page (still in the script).
 - **The thousand-coin block** builds inside its own section and the last coin drops in from just above it. Nothing falls out of the hero any more.
-- **Films**: Create a pool opens on a token with no market (no minting); Earn fees says you add to a pool that is already trading. Same voice and music. `bash gen/film/run18.sh` renders both; `bash gen/film/patch18.sh <film> <piece>` redoes one 8-second piece and rebuilds the film.
+- **Films**: Create a pool opens on a token with no market (no minting); Earn fees says you add to a pool that is already trading. Same music. `bash gen/film/run18.sh` renders both; `bash gen/film/patch18.sh <film> <piece>` redoes one 8-second piece and rebuilds the film.
 - The star coin's lettering said "STRUCK ON ARGENT"; it now says "TRADED ON ARGENT".
 - FAQ is titled "Frequently asked questions." and has a fourth question, on the ARGENT Machine. UNCONFIRMED: its wording is mine, from their docs.
 - `gen/gpu.sh <command>` runs a heavy render while holding a lock shared with other sessions on this computer.
@@ -33,7 +38,7 @@
 | Film | Scenes | Length | Music |
 |---|---|---|---|
 | different | `different.js` | 56 s | Pixabay 641826, `vo2/d3/bed.py` |
-| trade | `trade.js` | 50 s | Pixabay 133249, `vo2/d3/softbed.py` |
+| trade | `trade.js` | 47 s | Pixabay 133249, `vo2/d3/softbed.py` |
 | earn ("Earn fees") | `earn.js` + `common.js` | 49 s | same track, `soft_earn` |
 | launch ("Create a pool") | `launch.js` + `common.js` | 46 s | same track, `soft_launch` |
 1. **Words:** change the line in `vo2/lines.py`, `vo2/d3/lines.py` and `vo2/text.json`. Record in `vo2/d3` with `gen.py v_fenrir <seeds> <keys>`, score with `score.py`, put the take in `vo2/picks.json`, then `python prep.py <keys>` in `vo2`. Timing between lines is PACE in `film.js`.
@@ -42,7 +47,7 @@
 4. **Join** the pieces (ffmpeg concat), copy `p0.json` to `<film>.json` beside the joined file, then `python mux.py <film> <file.mp4>`. If the length changed, cut the music again first.
 5. **Check:** `python vo2/check.py <film>`, `node tools/player11.js <out> 1536 776`, then rebuild the single file.
 
-**What he wants in the films:** one dark 3D world; every line has its own picture; big 3D words that land as they are spoken, on clear floor, never cropped or covered; words with no letters that sink into the floor (g, j, p, q, y); the same voice (`v_fenrir`); calm music. **Not:** flat colour slides, liquid pool, app panels, long still moments, dramatic music in the card films, sound effects.
+**What he wants in the films:** one dark 3D world; every line has its own picture; big 3D words that land as they are spoken, on clear floor, never cropped or covered; words with no letters that sink into the floor (g, j, p, q, y); the same voice (`v_echo` since round 19); calm music. **Not:** flat colour slides, liquid pool, app panels, long still moments, dramatic music in the card films, sound effects.
 
 ## Round 15: still icons, and the big film remade (film approved, icons awaiting review)
 - **Icons**: objects never move now, only one pass of light. `gen/kit/chain.py` -> `gen/out/st_*` -> `bash gen/kit/run_icons15.sh` (same framing and blue as before; shadows fade before the frame edge).
