@@ -1,22 +1,26 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Get Louie's notes on rounds 18 and 19** (2026-12-30): new page order, card names, two new card loops, Earn fees and Create a pool films changed.
-2. When he says push: `git push origin main` (this publishes the live site), then check https://argent-chi.vercel.app and play all four films there.
-3. Questions for Argent:
-   - **Why 19% for the ARGENT Machine?** Their docs give the share (15.96B of 84B ARG) but no reason for that number. The film and a new FAQ answer state it; neither explains it.
+1. **Ask Louie for feedback on the live page**, his and Argent's. Everything through round 19 is live. No notes are waiting and nothing is half-built.
+2. **Questions for Argent, not asked yet:**
+   - **Why 19% for the ARGENT Machine?** Their docs give the share (15.96B of 84B ARG) but no reason for that number. The film and an FAQ answer state it; neither explains it.
    - The films say "lock your ARG" without the separate staking step, and "Litecoin" for zkLTC. Are they happy with that?
    - The practice swap they asked for became a film button (round 12): tell them why.
-   - $850M+ (DefiLlama): click defillama.com/protocol/giga once, it blocks our automated check.
    - Is @Argent_DEX the right X account? Can they confirm the zkLTC and LITVM descriptions, say plainly why veARG exists, and send a vector logo?
    - LitVM's wording for "Bridging real Litecoin isn't open yet".
+3. **Two links to click once by hand:** defillama.com/protocol/giga (the $850M+ figure) and the X link. Both block our automated check.
+4. **For Louie:** two Vercel projects deploy from this repo, `argent` and `argent-g6ix`. Both publish on every push. If only one is needed, he can disconnect the other in Vercel, after checking which one owns argent-chi.vercel.app.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-30, round 19)
-- **Rounds 10 to 19 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
-- To view: double-click `Argent Homepage v2.html` in the folder above this one (one file, rebuilt by `python tools/bundle2.py`),
-  or `node tools/serve.js 5191` and open http://127.0.0.1:5191/. Copies of the films are in "Argent voice options" beside it.
-- On this computer only, ignored by git: `gen/r9/`, `gen/r11/`, `gen/r15/`, `gen/r17/` (page and film backups), `gen/tok/`, `gen/out/` (renders), `gen/film/tex/`, narration wavs, `gen/film/vo2/d3/music/`.
+## Where we left off (2026-12-30, round 19 is LIVE)
+- **Live:** https://argent-chi.vercel.app, pushed 2026-12-30 (rounds 10 to 19 together; before that it showed round 9).
+  Checked on the live address after the push: every changed file matches this repo, all 8 film buttons play at 1536x776 and 390x844, no page errors.
+- Louie liked the round 18 page and chose the round 19 voice. The voice and music were checked by transcript and level meter, never by ear on our side.
+- **To change something:** edit in `v2/`, look at it at 1536x776 and 390, run `python tools/bundle2.py` and `node tools/bundlecheck.js`, commit.
+  **Push only when Louie says so:** pushing `main` publishes. The last deploy took several minutes, so wait for `/js/films.js` or whatever changed to match before checking.
+- **To view locally:** `node tools/serve.js 5191`, then http://127.0.0.1:5191/. Or double-click `Argent Homepage v2.html` in the folder above this one. Film copies are in "Argent voice options" beside it, old-voice films in its "Old versions".
+- This repo is public: keep names, call notes and anything private out of it. Working hours go in `WORKLOG.md` (ignored by git).
+- On this computer only, ignored by git: `gen/r9/`, `gen/r11/`, `gen/r15/`, `gen/r17/`, `gen/r18/` (page and film backups), `gen/tok/`, `gen/out/` (renders), `gen/film/tex/`, narration wavs, `gen/film/vo2/d3/music/`.
 
 ## Round 19: new narrator in all four films (2026-12-30)
 - Louie picked option 3 of six new voices, "Even American man": **`v_echo`** in `gen/film/vo2/d3/gen.py`. It replaces `v_fenrir` everywhere. Scripts, music and scenes are unchanged; every shot is re-timed to the new read.
@@ -39,28 +43,28 @@
 |---|---|---|---|
 | different | `different.js` | 56 s | Pixabay 641826, `vo2/d3/bed.py` |
 | trade | `trade.js` | 47 s | Pixabay 133249, `vo2/d3/softbed.py` |
-| earn ("Earn fees") | `earn.js` + `common.js` | 49 s | same track, `soft_earn` |
+| earn ("Earn fees") | `earn.js` + `common.js` | 48 s | same track, `soft_earn` |
 | launch ("Create a pool") | `launch.js` + `common.js` | 46 s | same track, `soft_launch` |
-1. **Words:** change the line in `vo2/lines.py`, `vo2/d3/lines.py` and `vo2/text.json`. Record in `vo2/d3` with `gen.py v_fenrir <seeds> <keys>`, score with `score.py`, put the take in `vo2/picks.json`, then `python prep.py <keys>` in `vo2`. Timing between lines is PACE in `film.js`.
+1. **Words:** change the line in `vo2/lines.py`, `vo2/d3/lines.py` and `vo2/text.json`. Record in `vo2/d3` with `gen.py v_echo <seeds> <keys>`, score with `score1.py`, put the take in `vo2/picks.json`, then `python prep.py <keys>` in `vo2`. Timing between lines is PACE in `film.js`.
 2. **Look:** `node shoot.js <film> still <dir> t1,t2 4` gives stills at those seconds. Look at them before rendering.
-3. **Render:** `bash parts.sh <film> <absolute dir> 20 0 1 2 3 4 5 6`, in 8 s pieces. Under 48 s use pieces 0 to 5 with `LAST=5` in front. After a small picture change, render only the pieces it touches.
+3. **Render:** `bash run19.sh <film> <seconds>` does steps 3 to 5 for a whole film. By hand: `bash parts.sh <film> <absolute dir> 20 0 1 2 3 4 5 6`, in 8 s pieces. Under 48 s use pieces 0 to 5 with `LAST=5` in front. After a small picture change, render only the pieces it touches.
 4. **Join** the pieces (ffmpeg concat), copy `p0.json` to `<film>.json` beside the joined file, then `python mux.py <film> <file.mp4>`. If the length changed, cut the music again first.
 5. **Check:** `python vo2/check.py <film>`, `node tools/player11.js <out> 1536 776`, then rebuild the single file.
 
 **What he wants in the films:** one dark 3D world; every line has its own picture; big 3D words that land as they are spoken, on clear floor, never cropped or covered; words with no letters that sink into the floor (g, j, p, q, y); the same voice (`v_echo` since round 19); calm music. **Not:** flat colour slides, liquid pool, app panels, long still moments, dramatic music in the card films, sound effects.
 
-## Round 15: still icons, and the big film remade (film approved, icons awaiting review)
+## Round 15: still icons, and the big film remade (live)
 - **Icons**: objects never move now, only one pass of light. `gen/kit/chain.py` -> `gen/out/st_*` -> `bash gen/kit/run_icons15.sh` (same framing and blue as before; shadows fade before the frame edge).
 - **"What makes Argent different" remade from nothing** (script, voice, music, every shot). He saw the first 16 s on 2026-12-28 and liked the direction.
   - One connected world: votes fall in a cold room -> an ARG coin rolls through and clears them -> a stage that is a LitVM coin, with six pools as a clock ->
     fees that never leave its edge -> the Machine rises through the middle -> 19 of 100 coins -> locked -> buys, locks, never sells -> everything at once -> the name.
   - Scenes: `gen/film/different.js`. New parts in `world.js`: `letters` (real 3D headlines, outlines from `letters.py`), `stage`, `dish`, `vote`. No liquid, no flat colour slides.
-  - Voice: `v_fenrir` in `vo2/d3/gen.py` (Chatterbox, MIT), see Round 15b. The built-in voice (`house2`) was rejected. Louie liked the more human delivery of the first try but ruled that voice out: it is used on another client's film. Do not go back to `mic`, or to the old `liam` one. Script `vo2/d3/lines.py`, scores `score.py`, then `vo2/prep.py`.
+  - Voice (replaced by `v_echo` in round 19): `v_fenrir` in `vo2/d3/gen.py` (Chatterbox, MIT), see Round 15b. The built-in voice (`house2`) was rejected. Louie liked the more human delivery of the first try but ruled that voice out: it is used on another client's film. Do not go back to `mic`, or to the old `liam` one. Script `vo2/d3/lines.py`, scores `score.py`, then `vo2/prep.py`.
   - Music: Pixabay 641826, cut on its own bars by `vo2/d3/bed.py` so its hits land on "Every hour", the finale and the logo. Its own silent moments are filled with other bars. Changing line gaps (PACE in `film.js`) moves the hits: rerun `bed.py`.
   - Render in 8 s pieces: `bash gen/film/parts.sh different <dir> 18 0 1 2 3 4 5 6`, join them, then `mux.py`.
 - UNCONFIRMED: "On a lot of newer exchanges, people vote on where the rewards go. And the votes don't always land where the trading is." (my wording of the comparison in Argent's docs). Voice and music were checked by transcript and meters, not by ear.
 
-## Round 14: Louie's notes on round 13 (built, awaiting review)
+## Round 14: Louie's notes on round 13 (live)
 - LitVM and Argent icons 15% smaller. LTC question answered in two parts (bridge it / testnet) with links to LitVM's docs.
   UNCONFIRMED wording: "Bridging real Litecoin isn't open yet" (from LitVM's Network Status page, 2026-12-28). Update it when the bridge opens.
 - FAQ is plain slate. The ending is a rounded blue panel with half a struck coin each side; the blue never blends into the page. Footer notch removed.
@@ -135,8 +139,8 @@ What makes Argent different (film) -> Team, "Trace it" -> FAQ -> Now try it on t
 - Share image link is absolute (argent-chi.vercel.app): change it if the domain changes.
 - Still wanted from Apex Labs: vector logo, X handle.
 
-## Previous: where we left off (2026-12-21, end of day)
-- **Round 9 is LIVE and SENT FOR REVIEW by Louie on 2026-12-21**: https://argent-chi.vercel.app (branch `main`).
+## Previous: where we left off (2026-12-21, OLD, use the top of this file)
+- **Round 9 went live and was sent for review by Louie on 2026-12-21** (since replaced): https://argent-chi.vercel.app (branch `main`).
   **Next step: wait for the review feedback Louie passes on.** Discuss notes first, then build.
 - **Dark only (Louie's decision).** Toggle and light theme removed; the light version is in git at 766c6cc.
   Do NOT take design cues from Argent's current app: we are going to redesign it.
