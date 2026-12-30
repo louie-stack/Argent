@@ -1,31 +1,41 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Ask Louie for his notes on the Earn and Launch films** (round 17). They were built without a clear go-ahead: he had asked to review one film at a time. Change nothing until he replies.
-2. Films so far: "What makes Argent different" approved. Trade liked, and its music changed to the calm track he picked. Earn and Launch have no notes from him yet.
-3. Still open:
-   - Earn and Launch: do the voice and the music joins (about 28 s in Earn, 24 s in Launch) sound right? Checked by transcript and level meter only, never by ear.
-   - Check with Argent: the films say "lock your ARG" without the separate staking step, and "Litecoin" for zkLTC.
-   - Tell Argent why the practice swap they asked for became a film button (round 12), when the new version is sent.
+1. **Get Louie's notes on round 18** (2026-12-30): new page order, card names, two new card loops, Earn fees and Create a pool films changed.
+2. When he says push: `git push origin main` (this publishes the live site), then check https://argent-chi.vercel.app and play all four films there.
+3. Questions for Argent:
+   - **Why 19% for the ARGENT Machine?** Their docs give the share (15.96B of 84B ARG) but no reason for that number. The film and a new FAQ answer state it; neither explains it.
+   - The films say "lock your ARG" without the separate staking step, and "Litecoin" for zkLTC. Are they happy with that?
+   - The practice swap they asked for became a film button (round 12): tell them why.
    - $850M+ (DefiLlama): click defillama.com/protocol/giga once, it blocks our automated check.
-   - Is @Argent_DEX the right X account? Can Argent confirm the zkLTC and LITVM descriptions, say plainly why veARG exists, and send a vector logo?
-   - LitVM's wording for "Bridging real Litecoin isn't open yet" (FAQ and the LTC question).
-4. When he says push: `git push origin main` (this publishes the live site), then check https://argent-chi.vercel.app and play all four films there.
+   - Is @Argent_DEX the right X account? Can they confirm the zkLTC and LITVM descriptions, say plainly why veARG exists, and send a vector logo?
+   - LitVM's wording for "Bridging real Litecoin isn't open yet".
+4. Voice: Louie wondered about a different narrator. Nothing was changed; he decides.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Where we left off (2026-12-28, round 17)
-- **Rounds 10 to 17 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
-- To view: double-click `~/Desktop/Argent Homepage v2.html` (one file, rebuilt by `python tools/bundle2.py`),
-  or `node tools/serve.js 5191` and open http://127.0.0.1:5191/. Each film is also on the Desktop as "Argent - <name>.mp4".
-- On this computer only, ignored by git: `gen/r9/`, `gen/r11/`, `gen/r15/` (page and film backups, including the old Earn and Launch), `gen/tok/`, `gen/out/` (renders), `gen/film/tex/`, narration wavs, `gen/film/vo2/d3/music/`.
+## Where we left off (2026-12-30, round 18)
+- **Rounds 10 to 18 are committed locally and NOT pushed.** The live site is still round 9. Push only when Louie says so.
+- To view: double-click `Argent Homepage v2.html` in the folder above this one (one file, rebuilt by `python tools/bundle2.py`),
+  or `node tools/serve.js 5191` and open http://127.0.0.1:5191/. Copies of the films are in "Argent voice options" beside it.
+- On this computer only, ignored by git: `gen/r9/`, `gen/r11/`, `gen/r15/`, `gen/r17/` (page and film backups), `gen/tok/`, `gen/out/` (renders), `gen/film/tex/`, narration wavs, `gen/film/vo2/d3/music/`.
+
+## Round 18: what changed (from team feedback)
+- **Page order**: hero -> three ways -> What makes Argent different -> Every token has one job -> A thousand ARG -> Trace it -> Fifteen years + the Litecoin question -> FAQ -> testnet. Menu follows it. This replaces the order under round 12.
+- **Card names**: Trade and swap / Earn fees / Create a pool (were Trade, Earn, Launch). "Launch" suggested Argent makes tokens. It does not: you bring a token and open a pool. The last two link to the app's Liquidity page, which has its "Create pool" button. The film key is still `launch` in the code.
+- **Card loops**: `pool` and `create` in `gen/kit/cards.py`, both on the same footprint as the Trade plinth so the three cards sit level. `bash gen/kit/run_cards18.sh` renders and encodes them. The minting press and the bowl are gone from the page (still in the script).
+- **The thousand-coin block** builds inside its own section and the last coin drops in from just above it. Nothing falls out of the hero any more.
+- **Films**: Create a pool opens on a token with no market (no minting); Earn fees says you add to a pool that is already trading. Same voice and music. `bash gen/film/run18.sh` renders both; `bash gen/film/patch18.sh <film> <piece>` redoes one 8-second piece and rebuilds the film.
+- The star coin's lettering said "STRUCK ON ARGENT"; it now says "TRADED ON ARGENT".
+- FAQ is titled "Frequently asked questions." and has a fourth question, on the ARGENT Machine. UNCONFIRMED: its wording is mine, from their docs.
+- `gen/gpu.sh <command>` runs a heavy render while holding a lock shared with other sessions on this computer.
 
 ## The four films: how to change one (run from `gen/film/`)
 | Film | Scenes | Length | Music |
 |---|---|---|---|
 | different | `different.js` | 56 s | Pixabay 641826, `vo2/d3/bed.py` |
 | trade | `trade.js` | 50 s | Pixabay 133249, `vo2/d3/softbed.py` |
-| earn | `earn.js` + `common.js` | 47 s | same track, `soft_earn` |
-| launch | `launch.js` + `common.js` | 43 s | same track, `soft_launch` |
+| earn ("Earn fees") | `earn.js` + `common.js` | 49 s | same track, `soft_earn` |
+| launch ("Create a pool") | `launch.js` + `common.js` | 46 s | same track, `soft_launch` |
 1. **Words:** change the line in `vo2/lines.py`, `vo2/d3/lines.py` and `vo2/text.json`. Record in `vo2/d3` with `gen.py v_fenrir <seeds> <keys>`, score with `score.py`, put the take in `vo2/picks.json`, then `python prep.py <keys>` in `vo2`. Timing between lines is PACE in `film.js`.
 2. **Look:** `node shoot.js <film> still <dir> t1,t2 4` gives stills at those seconds. Look at them before rendering.
 3. **Render:** `bash parts.sh <film> <absolute dir> 20 0 1 2 3 4 5 6`, in 8 s pieces. Under 48 s use pieces 0 to 5 with `LAST=5` in front. After a small picture change, render only the pieces it touches.

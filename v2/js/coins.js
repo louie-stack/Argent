@@ -1,7 +1,7 @@
 // Hero: a dense cloud of struck coins (silver, black chrome, azure) that drift, tumble and shove each other; the cursor ploughs through.
 import * as THREE from '../vendor/three.module.min.js';
 
-// the room the coins are lit by (coin3d.js uses it too, so the coin that falls out is lit exactly like the others)
+// the room the coins are lit by (coin3d.js uses it too, so the block of a thousand is lit the same way)
 export function studioEnv(renderer, dark) {
   // bright product studio: a pale room with one huge softbox above and two dark flags, so silver still
   // gets crisp banding while the whole scene reads light and airy
@@ -61,8 +61,8 @@ export function initCoins(canvas, opts = {}) {
   const P = [], V = [], Hm = [], Q = [], W = [], tint = [];
   const SILVER = new THREE.Color('#e8ebf0'), SABLE = new THREE.Color('#2a2e36'), AZURE = new THREE.Color('#3f5fff');
   const SABLES = { light: '#2a2e36', dark: '#454c58' };
-  // coin 0 is the runner: it drifts and bumps like the rest, but coin3d.js draws it, so it can fall out of the box when you scroll
-  const slot = { x: 0, y: 0 }, RZ = 4.2, run = window.__runner = { canvas, u: .5, v: .5, r: 0, q: new THREE.Quaternion(), on: 0 };
+  // coin 0 keeps to one spot near the middle of the box, close to the camera
+  const slot = { x: 0, y: 0 }, RZ = 4.2;
   let halfW = 10, halfH = 6, w = 1, h = 1;
   const D = 30; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -174,7 +174,7 @@ export function initCoins(canvas, opts = {}) {
       const fy = Math.sin(p.x * .18 - t * .19) * .8 + Math.cos(p.z * .25 + t * .13) * .4;
       const fz = Math.sin(p.x * .2 + p.y * .2 + t * .15) * .6;
       // buoyancy: each coin floats back toward its depth and place, very softly
-      const hy = hm.y + Math.sin(t * .35 + i * 1.7) * .35 + (i ? sp : 0) * 9 * (1 + (hm.z + 6) * .06);
+      const hy = hm.y + Math.sin(t * .35 + i * 1.7) * .35 + sp * 9 * (1 + (hm.z + 6) * .06);
       v.x += ((hm.x - p.x) * .28 + fx * .55) * dt; v.y += ((hy - p.y) * .28 + fy * .55) * dt; v.z += ((hm.z - p.z) * .28 + fz * .4) * dt;
       // the hand in the water: the cursor drags the liquid with it and leaves a swirling wake
       d.subVectors(p, mW); d.z *= .4; const dist = d.length() || 1e-4;
@@ -200,7 +200,6 @@ export function initCoins(canvas, opts = {}) {
       const li = eo((intro * 1.6 - Math.hypot(hm.x / halfW, hm.y / halfH) * .45) / 1);
       pos.set(p.x, p.y - (1 - li) * 4, p.z - (1 - li) * 22);
       sc.setScalar(li < .001 ? .001 : .5 + .5 * li);
-      if (!i) { const f = (D - pos.z) / D; run.u = pos.x / f / halfW / 2 + .5; run.v = .5 - pos.y / f / halfH / 2; run.r = R / f / halfH / 2 * sc.x; run.q.copy(Q[0]); run.on = li; sc.setScalar(1e-4); }
       m4.compose(pos, Q[i], sc); mesh.setMatrixAt(i, m4);
     }
     // drift the particles with the same current, plus a slow rise

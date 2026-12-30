@@ -1,10 +1,10 @@
-// "Earn", round 17: coins that were sitting still go to work in a pool; then the second way, a lock with a share of every pool.
+// "Earn fees", round 17, script tightened in round 18 (you join a pool that is already trading; opening a new one is the Create a pool film): coins that were sitting still go to work in a pool; then the second way, a lock with a share of every pool.
 import { cl, ease, L, TAU } from './world.js'; import { kit, V, io, put, rnd, drop, FLAT, TH } from './common.js';
 export function earn(w, b, at) {
   const K = kit(w), { coins, stack, arc } = K;
   const go_ = at('earn1', 'put'), wrk = at('earn1', 'work'), e2 = b.earn2[0], ppl = at('earn2', 'people'), e3 = b.earn3[0], two = at('earn3', 'two'), frm = at('earn3', 'from'), shr = at('earn3', 'share'), e4 = b.earn4[0], busr = at('earn4', 'busier'), bst = at('earn4', 'busiest'), xtr = at('earn4', 'extra');
   const e5 = b.earn5[0], lok = at('earn5', 'lock'), six = at('earn5', 'six'), e6 = b.earn6[0], sh6 = at('earn6', 'share'), evr = at('earn6', 'every'), e7 = b.earn7[0], lk7 = at('earn7', 'lock'), both = at('earn7', 'both'), e8 = b.earn8[0], ern = at('earn8', 'earning');
-  const sA = coins(8, 'zkltc', .85), sB = coins(8, 'usdc', .85), T1 = w.letters('Earn', 1.75);
+  const sA = coins(8, 'zkltc', .85), sB = coins(8, 'usdc', .85), T1 = w.letters('Earn fees', .98);
   const P = K.bigPool('zkltc', 'usdc'), sw = K.swaps(12, ['zkltc', 'usdc']), cA = w.coin('zkltc', 1.15), cB = w.coin('usdc', 1.15), T2 = w.letters('Two tokens', 1.05), T3 = w.letters('Your share', .98), mineD = w.dish(1), mine = coins(12, ['usdc', 'zkltc'], .6), bits = coins(30, ['usdc', 'zkltc'], .17);
   const D3 = [0, 1, 2].map(() => w.dish(1.3)), D3c = [0, 1, 2].map(() => coins(8, ['zkltc', 'usdc'], .38)), D3s = [1.6, 4, 11].map(n => coins(Math.ceil(n), 'usdc', .48)), sws = [2, 5, 14].map(n => K.swaps(n, ['zkltc', 'usdc'], .27)), T4 = w.letters('Busier earns more', .8);
   const xd = w.dish(1.55), xs = coins(24, 'arg', .5), xb = coins(6, ['zkltc', 'usdc'], .4), T5 = w.letters('Extra ARG', 1.0);
@@ -16,11 +16,13 @@ export function earn(w, b, at) {
   const shots = [
     // A. sitting there; then they get up and go
     { a: 0, look: 'deep', go(t) { const up = i => { const u = cl((t - go_ - .1 - (7 - i) * .1) / 1.15); return u * u * (1.6 - .6 * u); }; [[sA, 1.05], [sB, 2.95]].forEach(([S, x], q) => S.forEach((c, j) => { const f = drop((t + .55 - j * .11 - q * .06) / .6), k = up(j); if (t + .55 - j * .11 - q * .06 < 0 || k >= 1) return; put(c, x + (rnd(j + q) - .5) * .06 + k * (4 + q), .85 * TH * (j + .5) + f * 1.8 + k * 4.6, (rnd(j + 4 * q) - .5) * .06 + k * 2.2, FLAT + k * 5, k * 2, j * 1.1 + q); }));
-        T1.position.set(-1.95, 0, .3); T1.rise(t, wrk - .5); const k = io(t, 0, go_ + .2); return { pos: V([4.6, 1.7, 4.6], [.1, 1.9, 9.0], k), at: V([2.0, .55, 0], [.15, 1.0, 0], k), roll: L(.06, 0, k), fov: 35, lens: .055 }; } },
+        T1.position.set(-2.12, 0, .3); T1.rise(t, wrk - .5); const k = io(t, 0, go_ + .2); return { pos: V([4.6, 1.7, 4.6], [.1, 1.9, 9.0], k), at: V([2.0, .55, 0], [.15, 1.0, 0], k), roll: L(.06, 0, k), fov: 35, lens: .055 }; } },
     // B. a pool, filled from every side
     { a: e2 - .12, look: 'deep', go(t) { P.fill(t, e2 - .5, ppl - e2 + .6); const k = io(t, e2 - .1, e3); return { pos: V([6.4, 2.3, 7.4], [-1.6, 6.2, 9.4], k), at: V([.6, .8, 0], [0, .1, .1], k), roll: L(.06, 0, k), fov: 35, lens: .055 }; } },
-    // C. two tokens, side by side
-    { a: e3 - .12, look: 'deep', go(t, l) { const u = 1 - Math.pow(1 - cl((t - e3 + .3) / 1.15), 2.4), X = L(8, 1.32, u), j = cl((t - frm + .75) / .7), y = 1.15 + .12 * u + j * j * 3.4; put(cA, -X, y, -.2, 0, L(.5, .14, u), (X - 1.32) / 1.15); put(cB, X, y, -.2, 0, -L(.5, .14, u), -(X - 1.32) / 1.15); T2.position.set(0, 0, 3.2); T2.rise(t, two - .3); const k = io(t, e3 - .1, frm); return { pos: V([-1.2, 2.0, 8.6], [.3, 2.25, 9.8], k), at: V([0, .9, 0], [0, .85, 0], k), fov: 35, lens: .055 }; } },
+    // C1. a pool that is already busy
+    { a: e3 - .12, look: 'deep', go(t) { P.draw(t); sw(t, e3 - 1.5, { per: 1.6 }); const k = io(t, e3 - .1, two - .3); return { pos: V([-5.6, 1.9, 7.6], [-2.4, 3.4, 10.4], k), at: V([-.3, .7, .2], [.1, .7, .3], k), roll: L(-.05, 0, k), fov: 35, lens: .055 }; } },
+    // C2. two tokens, side by side
+    { a: two - .62, look: 'deep', go(t, l) { const u = 1 - Math.pow(1 - cl((t - two + .75) / 1.15), 2.4), X = L(5.2, 1.32, u), j = cl((t - frm + .75) / .7), y = 1.15 + .12 * u + j * j * 3.4; put(cA, -X, y, -.2, 0, L(.5, .14, u), (X - 1.32) / 1.15); put(cB, X, y, -.2, 0, -L(.5, .14, u), -(X - 1.32) / 1.15); T2.position.set(0, 0, 3.2); T2.rise(t, two - .3); const k = io(t, two - .6, frm); return { pos: V([-1.2, 2.0, 8.6], [.3, 2.25, 9.8], k), at: V([0, .9, 0], [0, .85, 0], k), fov: 35, lens: .055 }; } },
     // D. every swap leaves a little with you
     { a: frm - .12, look: 'deep', go(t, l) { P.draw(t); sw(t, frm); put(mineD, 3.05, 0, 4.2); const n = cl((t - shr + 1.0) / (e4 - shr + 1.0)); mineD.ring(n, 3); stack(mine, 3.05, .13, 4.2, n * 11, .6, .5); bits.forEach((c, i) => { const s = shr - 1.7 + i * .12, k = (t - s) / .85; if (k <= 0 || k >= 1) return; arc(c, [(rnd(i) - .5) * 2.4 + .4, .6, (rnd(i + 3) - .5) * 1.6], [3.05, .5, 4.2], k, 1.5, .17); }); T3.position.set(-1.05, 0, 4.7); T3.rise(t, shr - .5); const k = io(t, frm - .1, e4); return { pos: V([-3.2, 3.2, 10.6], [.9, 4.0, 12.4], k), at: V([.2, .8, .8], [.35, .75, 1.4], k), fov: 34, lens: .055 }; } },
     // E. three pools, three amounts of traffic

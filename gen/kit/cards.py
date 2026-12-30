@@ -1,12 +1,15 @@
 """Product card scenes: trade (two coins change places), earn (a full bowl, yield rising out of it), launch (a blank gets struck).
-usage: blender -b -P cards.py -- <trade|earn|launch> <outdir> <frames> [still|anim] [samples] [w] [h] [frame,frame..]"""
+Round 18: pool (the Earn film's pool, filling) and create (a new pool is opened) replace earn and launch on the page.
+usage: blender -b -P cards.py -- <trade|earn|launch|pool|create> <outdir> <frames> [still|anim] [samples] [w] [h] [frame,frame..]"""
 import sys, os, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, bpy
 from mathutils import Vector
 a = kit.args(); which, OUT, N = a[0], os.path.abspath(a[1]), int(a[2]); still = len(a) > 3 and a[3] == 'still'
 SAMPLES = int(a[4]) if len(a) > 4 else 40; W = int(a[5]) if len(a) > 5 else 1080; H = int(a[6]) if len(a) > 6 else 900
+if which in ('pool', 'create') and not still: W, H, SAMPLES = 864, 720, 30      # the size of the Trade loop: plenty for the card, and half the render time
 FR = [int(x) for x in a[7].split(',')] if len(a) > 7 else [0]
-IMG = 'C:/Users/Graph/Desktop/Argent/v2/img/'; TOK = 'C:/Users/Graph/Desktop/Argent/gen/tok/'
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')).replace(os.sep, '/')
+IMG = ROOT + '/v2/img/'; TOK = ROOT + '/gen/tok/'
 sc = kit.reset(); WHITE = kit.white(rough=.28); BLUE = kit.blue()
 AZM = (.05, .12, .86)
 def struck(name, img, r=1.0, col=(.9, .92, .95), rough=.17):
@@ -56,6 +59,79 @@ elif which == 'earn':
             u = (t + i / 4) % 1; s = ease(u / .16) * (1 - ease((u - .8) / .2)); c.scale = (max(s, .001),) * 3; c.hide_render = s < .01
             c.location = ((-.62, .22, .64, -.2)[i] * (1 + .25 * u), (-.1, .1, -.05, -.3)[i], 1.0 + 1.35 * u)
             c.rotation_euler = (math.radians(68), 0, (u * 1.0 + i * .13) * math.tau)
+elif which in ('pool', 'create'):
+    # the pool from the films: a ceramic dish, a dark floor, a ring of light in the rim. Same footprint as the trade plinth.
+    RD, FLOOR = 1.5, -.045; k_ = RD / 1.03
+    def dish(parent):
+        P = [(0, -.2), (1.0 * k_, -.2), (1.03 * k_, -.165), (1.03 * k_, .115), (1.018 * k_, .143), (1.0 * k_, .155), (.93 * k_, .155), (.912 * k_, .143), (.9 * k_, .115), (.885 * k_, FLOOR), (.86 * k_, FLOOR - .01), (0, FLOOR - .01)]
+        kit.lathe(P, 'dish', WHITE, parent, seg=280)
+        fm, nt, B = kit._mat('well'); kit._set(B, **{'Base Color': (.010, .013, .021, 1), 'Roughness': .42, 'Specular IOR Level': .16}); kit.cylinder(.882 * k_, .02, 200, name='well', mat=fm, parent=parent, loc=(0, 0, FLOOR - .01))
+        # the ring: a light that can be part of the way round. value 0..1, from the front, both ways
+        m, nt, B = kit._mat('ring'); kit._set(B, **{'Base Color': (.05, .065, .12, 1), 'Roughness': .4, 'Specular IOR Level': .2}); B.inputs['Emission Color'].default_value = (.045, .12, 1, 1); N_ = nt.nodes.new
+        tc = N_('ShaderNodeTexCoord'); g = N_('ShaderNodeTexGradient'); g.gradient_type = 'RADIAL'; mp = N_('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.pi / 2); nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], g.inputs['Vector'])
+        def M(op, a, b=None):
+            n = N_('ShaderNodeMath'); n.operation = op
+            for i, v in enumerate((a, b)):
+                if v is None: continue
+                if hasattr(v, 'node'): nt.links.new(v, n.inputs[i])
+                else: n.inputs[i].default_value = v
+            return n.outputs[0]
+        val = N_('ShaderNodeValue'); amp = N_('ShaderNodeValue'); d = M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', g.outputs['Fac'], .5)), 2.0)      # 0 at the front, 1 at the back
+        on = N_('ShaderNodeMapRange'); on.inputs['From Min'].default_value = -.02; on.inputs['From Max'].default_value = .02; nt.links.new(M('SUBTRACT', M('SUBTRACT', M('MULTIPLY', val.outputs[0], 1.06), .03), d), on.inputs['Value'])
+        nt.links.new(M('MULTIPLY', on.outputs['Result'], amp.outputs[0]), B.inputs['Emission Strength'])
+        kit.lathe([(.935 * k_, .1545), (.937 * k_, .159), (.992 * k_, .159), (.994 * k_, .1545)], 'ring', m, parent, seg=280)
+        def ring(v, a=3.4): val.outputs[0].default_value = v; amp.outputs[0].default_value = a
+        return ring
+    AZc = struck('az', TOK + 'tok_zkltc_n_bl.png', 1, AZM, .24)
+    if which == 'pool':
+        d0 = kit.empty('d0'); ring = dish(d0); r, th = .262, .068; random.seed(9)
+        AZs = struck('azs', TOK + 'tok_zkltc_n_bl.png', r, AZM, .24); AGs = struck('ags', TOK + 'tok_usdc_n_bl.png', r, rough=.2)
+        spots = [(.33, y) for y in (-.87, -.29, .29, .87)] + [(.90, y) for y in (-.31, .31)]; stacks = []; order = []
+        for s_, mat in ((-1, AZs), (1, AGs)):
+            for i, (x, y) in enumerate(spots):
+                base, add = random.choice((1, 2, 2)), random.choice((2, 3, 3)); cs = []
+                me = kit.coin_reeded(r, th, 'c', mat, reeds=64)
+                for j in range(base + add):
+                    c = me if j == 0 else me.copy()      # copy(), not a new object on the same mesh: that one loses the smoothing and shades differently
+                    if j: kit.link(c)
+                    cs.append(c)
+                stacks.append(dict(x=s_ * x, y=y, base=base, add=add, cs=cs, i=len(stacks)))
+        for lv in range(3):
+            q = [s for s in stacks if s['add'] > lv]; random.shuffle(q); order += [(s, s['base'] + lv) for s in q]
+        when = {(s['i'], j): .02 + .60 * n / len(order) for n, (s, j) in enumerate(order)}; rj = lambda *k: random.Random(str(k)).random()
+        cam = ((0, -6.35, 3.62), (0, 0, .50), 58)
+        def update(t, f):
+            sink = ease((t - .80) / .18)
+            for s in stacks:
+                for j, c in enumerate(s['cs']):
+                    lv = j % s['add']; jx, jy, an = (rj(s['i'], lv, 1) - .5) * .022, (rj(s['i'], lv, 2) - .5) * .022, rj(s['i'], lv, 3) * 6.28
+                    z = FLOOR + th * (j + .5) - sink * s['add'] * th; c.hide_render = z < FLOOR - th * .6
+                    if j < s['base']: c.location = (s['x'] + jx, s['y'] + jy, z); c.rotation_euler = (0, 0, an); continue
+                    u = (t - when[(s['i'], j)]) / .155
+                    if u <= 0: c.hide_render = True; continue
+                    k = min(1, u); e = 1 - (1 - k) ** 1.6; q = 1 - e; a = rj(s['i'], j, 5) * 6.28; R = 2.0 + rj(s['i'], j, 6) * .8
+                    c.location = (s['x'] + jx + math.cos(a) * R * q, s['y'] + jy + (math.sin(a) * .7 + .15) * R * q, z + (1 - k * k) * (2.5 + rj(s['i'], j, 7) * .5))
+                    c.rotation_euler = (q * (4 + 3 * rj(s['i'], j, 8)), q * 2.2, an + q * 3)
+            ring(1, 1.9 + 2.2 * math.exp(-((t - .72) / .07) ** 2))
+    else:
+        r, th = .575, .115; YS = struck('ys', TOK + 'tok_yours_n_bl.png', r, rough=.3); LS = struck('ls', TOK + 'tok_zkltc_n_bl.png', r, AZM, .24)
+        A_, B_ = kit.empty('A'), kit.empty('B'); ra, rb_ = dish(A_), dish(B_); C1 = kit.coin_reeded(r, th, 'C1', YS); C2 = kit.coin_reeded(r, th, 'C2', LS)
+        tr = [(kit.coin_reeded(.25, .05, f'ti{i}', struck(f'ti{i}', TOK + 'tok_zkltc_n_bl.png', .25, AZM, .24), reeds=60), kit.coin_reeded(.25, .05, f'to{i}', struck(f'to{i}', TOK + 'tok_yours_n_bl.png', .25, rough=.24), reeds=60)) for i in range(3)]
+        cam = ((0, -6.35, 3.62), (0, 0, .50), 58)
+        def update(t, f):
+            t = (t + .66) % 1; T_ = t
+            for i, (ci, co) in enumerate(tr):
+                a_ = .47 + i * .075; u = (t - a_) / .15; v = (t - a_ - .075) / .16; y_ = (-.12, .22, .02)[i]
+                ci.hide_render = not 0 < u < 1; co.hide_render = not 0 < v < 1; u, v = min(1, max(0, u)), min(1, max(0, v))
+                ci.location = (3.1 - 2.45 * u, y_, .22 + 1.5 * (1 - u) + .95 * 4 * u * (1 - u) * .5); ci.rotation_euler = (math.radians(66) - u * 1.1, 0, -.5 + u * 2.2)
+                co.location = (-.65 - 2.45 * v, y_, .22 + 1.5 * v + .95 * 4 * v * (1 - v) * .5); co.rotation_euler = (math.radians(3) + v * 1.1, 0, .3 + v * 2.2)
+            out = ease((t - .79) / .21); A_.location.x = -6.2 * out; B_.location.x = 6.2 * (1 - out); B_.scale = (1, 1, 1)
+            rb_(0, 0); ra(ease((t - .30) / .17), 1.9 + 3.0 * math.exp(-((t - .47) / .05) ** 2))
+            for c, s, t0 in ((C1, -1, .02), (C2, 1, .09)):
+                k = min(1, max(0, (t - t0) / .23)); c.hide_render = k <= 0; e = 1 - (1 - k) ** 2.2
+                down = k ** 2.4; tilt = 1 - ease((k - .18) / .74)
+                c.location = (s * (.612 + .5 * (1 - e)) + A_.location.x, 0 - .25 * (1 - e), FLOOR + th / 2 + (1 - down) * 2.9)
+                c.rotation_euler = (math.radians(82) * tilt, 0, s * (1 - e) * 1.6)
 else:
     # the minting line: a ceramic rail, a die that comes down once, a blank that leaves as somebody's token
     me = kit.cylinder(1, 1, 4); bpy.data.objects.remove(me)
@@ -81,9 +157,14 @@ kit.studio('light', 1.15)
 kit.emitter_plane((5, 2.2), (-.6, -3.4, 5.2), (32, 0, 0), 1.5, (1, 1, 1), grad=(.0, .95))
 if which == 'trade':
     kit.flag((6, 3), (0, -6.5, 1.0), (90, 0, 0)); kit.emitter_plane((5, 1.1), (0, -6.0, 3.6), (62, 0, 0), 1.6, (1, 1, 1), grad=(.0, .95))
+if which == 'pool' or which == 'create':
+    # flat coins look back past the set, so what stands there is what they show: one soft grey panel instead of the bare rim lamp
+    for o in bpy.data.objects:
+        if o.name.startswith('rim') and o.type == 'LIGHT': o.visible_glossy = False
+    kit.emitter_plane((16, 7), (0, 7.5, 3.4), (-90, 0, 0), .82, (.93, .96, 1), grad=(.0, 1.0))
 if which != 'launch': kit.catcher(z=-.2)
 kit.camera(*cam[:2], lens=cam[2]); kit.render_setup(W, H, SAMPLES)
 if still:
     os.makedirs(OUT, exist_ok=True)
     for f in FR: update(f / N, f); sc.render.filepath = os.path.join(OUT, f'f{f:04d}.png'); bpy.ops.render.render(write_still=True); print('FRAME', f)
-else: kit.render_frames(update, N, OUT)
+else: kit.render_frames(update, N, OUT, *map(int, os.environ.get('RANGE', f'0,{N}').split(',')))

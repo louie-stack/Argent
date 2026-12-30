@@ -93,13 +93,13 @@ a:hover .roll>span,button:hover .roll>span{transform:translateY(-1.25em)}
 .bd::after{content:'';position:absolute;inset:0;z-index:2;opacity:.5;background:url(../img/bg/grain.png) 0 0/192px 192px}
 .bd::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(var(--t),transparent var(--in,18%),transparent var(--out,76%),var(--b))}
 .hero .bd{--t:#20252c;--m:#262d36;--at:55%;--b:#2b323c}.hero .bd::before,.story .bd::before{content:none}
-.supply .bd{--t:#2b323c;--m:#2b323d;--at:55%;--b:#1d2025}
+.supply .bd{--t:#20262e;--m:#2b323d;--at:55%;--b:#20262e}
 .story .bd{background:#1d2025}
-.do .bd{--t:#1d2025;--m:#262c35;--b:#1d2025}
+.do .bd{--t:#2b323c;--m:#282f38;--b:#1d2025}
 .tokens .bd{--t:#20262e;--m:#1c2026;--b:#20262e}
 .diff .bd{--t:#1d2025;--b:#20262e}
-.trust .bd{--t:#20262e;--m:#282f39;--b:#242a33;--in:12%;--out:40%}
-.faq .bd{--t:#242a33;--b:#1d2025}
+.trust .bd{--t:#20262e;--m:#282f39;--b:#1d2025;--in:12%;--out:55%}
+.faq .bd{--t:#1d2025;--b:#1d2025}
 .lt{position:absolute;border-radius:50%;background:radial-gradient(closest-side,var(--c,rgba(196,210,236,.13)),rgba(196,210,236,.045) 52%,transparent);will-change:transform}
 .supply .lt{width:1200px;height:900px;left:calc(36% - 600px);top:4%;--c:rgba(214,224,242,.17)}
 .do .lt{width:1500px;height:900px;left:-22%;top:-2%;--c:rgba(196,210,236,.1)}
@@ -122,8 +122,8 @@ a:hover .roll>span,button:hover .roll>span{transform:translateY(-1.25em)}
 .hero__cta{display:flex;gap:10px;flex-wrap:wrap}
 .hero__note{font-size:13px;line-height:1.4;color:var(--ink-3);margin-top:14px}
 
-/* the coin lands */
-.supply{padding:clamp(40px,7vh,80px) 0 var(--gap)}
+/* a thousand ARG */
+.supply{padding:0 0 var(--gap)}
 .supply__in{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(28px,4vw,72px);align-items:center}
 .pile{position:relative;height:clamp(420px,66vh,640px)}
 .pile__l{position:absolute;bottom:0;transform:translateX(-50%);color:var(--ink-2);font-size:15px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -137,7 +137,7 @@ a:hover .roll>span,button:hover .roll>span{transform:translateY(-1.25em)}
 .supply__d dd{font-weight:500;font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 /* Litecoin, LitVM, Argent */
-.story{padding-top:clamp(16px,2vw,32px);padding-bottom:var(--gap)}
+.story{padding-top:0;padding-bottom:var(--gap)}
 .chain{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(32px,3.4vw,56px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .chain li{padding:clamp(20px,2vw,32px) 28px 28px;border-left:1px solid var(--line)}
 .chain li:first-child{border-left:0;padding-left:0}.chain li:last-child{padding-right:0}
@@ -155,7 +155,7 @@ a:hover .roll>span,button:hover .roll>span{transform:translateY(-1.25em)}
 .ltcq__go a{color:var(--ink);font-weight:500;font-size:15px;border-bottom:1px solid currentColor;padding-bottom:2px;transition:opacity .3s}.ltcq__go a:hover{opacity:.65}
 
 /* three ways */
-.do{padding-top:0;padding-bottom:var(--gap)}
+.do{padding-top:clamp(56px,6vw,96px);padding-bottom:var(--gap)}
 .do>.h2{margin-bottom:clamp(32px,3.4vw,56px)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{display:flex;flex-direction:column}
@@ -225,6 +225,7 @@ a:hover .roll>span,button:hover .roll>span{transform:translateY(-1.25em)}
 /* questions */
 .faq{padding-bottom:clamp(56px,6vw,96px)}
 .faq__grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,90px)}
+.faq__h .p{margin-top:16px}
 .faq__list{border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-size:18px;font-weight:500;letter-spacing:-.018em}
@@ -271,7 +272,7 @@ a:hover .roll>span,button:hover .roll>span{transform:translateY(-1.25em)}
 @media (max-width:1120px){.nav__net{display:none}.foot .nav__net{display:flex}}
 @media (max-width:1000px){.nav{grid-template-columns:1fr auto}.nav__links{display:none}.nav__menu{display:block}}
 @media (max-width:900px){
-  .supply__in{grid-template-columns:1fr;gap:36px}.pile{height:clamp(300px,74vw,520px)}.supply{padding-top:24px}
+  .supply__in{grid-template-columns:1fr;gap:36px}.pile{height:clamp(300px,74vw,520px)}.supply{padding-top:0}
   .cards,.trust__l,.faq__grid,.diff__list,.trace{grid-template-columns:1fr}
   .trace{grid-template-rows:auto}.trace__big{grid-row:auto;min-height:280px;margin-bottom:20px}.trace__r:first-of-type{border-top:0}
   .cards{gap:56px}.diff__list{gap:22px}
@@ -309,5 +310,5 @@ a:hover .roll>span,button:hover .roll>span{transform:translateY(-1.25em)}
 .chain p,.tk__p{text-wrap:balance}
 .player video{outline:none}
 #faq summary,#faq summary *{text-wrap:balance}
-.diff__list span,.trace__r p{text-wrap:balance}
+.supply__p,.ltcq p,.diff__list span,.trace__r p{text-wrap:balance}
 @media (min-width:761px) and (max-width:1200px){.end__rays--l{transform:translateX(-80%)}.end__rays--r{transform:translateX(80%)}}

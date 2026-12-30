@@ -1,0 +1,1 @@
+B=~/tools/blender-5.2.3-windows-x64/blender.exe; rm -rf gen/out/r18/$1_s; $B -b -P gen/kit/cards.py -- $1 "gen/out/r18/$1_s" 144 still 32 864 720 $2 2>&1 | grep -i "error:\|Trace\|line "; python gen/kit/sheet18.py gen/out/r18/$1_s qa/r18/$1_s.jpg 3

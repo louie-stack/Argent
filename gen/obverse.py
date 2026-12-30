@@ -88,7 +88,7 @@ def arc_text(text, radius, top=True, size=.07, track=1.0):
         a = a - da if top else a + da
     return np.asarray(im, np.float32) / 255
 LEG = {'usdc': ('USDC  \u00b7  DIGITAL DOLLAR', os.environ.get('USDC_LEGEND', 'PRACTICE TOKEN')), 'arg': ('ARGENT  \u00b7  LIQUIDITY HUB', 'NATIVE DEX  \u00b7  LITVM'), 'ltc': ('LITECOIN  \u00b7  SINCE 2011', '84,000,000 LTC'),
-       'zkltc': ('ZKLTC  \u00b7  LITECOIN ON LITVM', 'NATIVE ASSET'), 'yours': ('YOUR TOKEN  \u00b7  YOUR POOL', 'STRUCK ON ARGENT'), 'litvm': ('LITVM  \u00b7  BUILT FOR LITECOIN', 'NETWORK TOKEN')}[TOKEN]
+       'zkltc': ('ZKLTC  \u00b7  LITECOIN ON LITVM', 'NATIVE ASSET'), 'yours': ('YOUR TOKEN  \u00b7  YOUR POOL', 'TRADED ON ARGENT'), 'litvm': ('LITVM  \u00b7  BUILT FOR LITECOIN', 'NETWORK TOKEN')}[TOKEN]
 txt = np.maximum(arc_text(LEG[0], .83, True, .072, 1.18), arc_text(LEG[1], .83, False, .066, 1.18))
 H = np.maximum(H, (txt > .5) * (.36 + pillow(txt, .006, .6) * .1))
 dev = np.maximum(dev, (txt > .5) * 1.0)

@@ -1,7 +1,7 @@
 """Inline v2/ into one self-contained HTML (fonts, images, ES modules as data URIs)."""
 import base64, re, sys, os
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'v2')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Desktop/Argent Homepage v2.html')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.abspath(os.path.join(ROOT, '..', '..', 'Argent Homepage v2.html'))
 MT = {'.mp4': 'video/mp4', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.vtt': 'text/vtt'}
 cache = {}
 def b64(data, ext): return f"data:{MT[ext]};base64," + base64.b64encode(data).decode()

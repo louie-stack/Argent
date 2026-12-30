@@ -1,10 +1,10 @@
-// "Launch", round 17: a new token with nowhere to trade gets its own pool, and its maker gets a share of every trade.
+// "Create a pool" (key: launch), round 17, script and opening changed in round 18: a token with no market gets a pool. Argent does not make tokens, so nothing is minted here.
 import { cl, ease, L, TAU } from './world.js'; import { kit, V, io, put, rnd, drop, FLAT, TH } from './common.js';
 export function launch(w, b, at) {
   const K = kit(w), { coins, stack, arc } = K;
-  const l1 = b.launch1[0], tok = at('launch1', 'token'), rgt = at('launch1', 'right'), mkt = at('launch1', 'market'), l2 = b.launch2[0], home = at('launch2', 'home'), opn = at('launch2', 'open'), l3 = b.launch3[0], ltc = at('launch3', 'litecoin'), tk3 = at('launch3', 'token'), open3 = at('launch3', 'open');
-  const l4 = b.launch4[0], cre = at('launch4', 'creator'), cho = at('launch4', 'choose'), l5 = b.launch5[0], nin = at('launch5', 'ninety'), you5 = at('launch5', 'you'), l6 = b.launch6[0], trd = at('launch6', 'trade'), l7 = b.launch7[0], pl7 = at('launch7', 'pool'), sh7 = at('launch7', 'share'), l8 = b.launch8[0], lau = at('launch8', 'launching');
-  const Y = w.coin('yours', 1.2), M = [Y.m.material[1], Y.m.material[2]].map(w.blankable), T1 = w.letters('Your token', 1.05), T2 = w.letters('No market', 1.2), T3 = w.letters('A home', 1.2), dh = w.dish(1.7);
+  const l1 = b.launch1[0], tok = at('launch1', 'token'), rgt = at('launch1', 'right'), mkt = at('launch1', 'market'), l2 = b.launch2[0], home = at('launch2', 'market'), opn = at('launch2', 'create'), l3 = b.launch3[0], ltc = at('launch3', 'litecoin'), tk3 = at('launch3', 'token'), open3 = at('launch3', 'open');
+  const l4 = b.launch4[0], cre = at('launch4', 'creator'), cho = at('launch4', 'choose'), l5 = b.launch5[0], nin = at('launch5', 'ninety'), you5 = at('launch5', 'you'), l6 = b.launch6[0], trd = at('launch6', 'trade'), l7 = b.launch7[0], pl7 = at('launch7', 'pool'), sh7 = at('launch7', 'share'), l8 = b.launch8[0], lau = at('launch8', 'creating');
+  const Y = w.coin('yours', 1.2), M = [Y.m.material[1], Y.m.material[2]].map(w.blankable), T1 = w.letters('Your token', 1.05), T2 = w.letters('No market', 1.2), T3 = w.letters('A market', .96), dh = w.dish(1.7);
   const P = K.bigPool('yours', 'zkltc'), sw = K.swaps(14, ['zkltc', 'yours']), T4a = w.letters('Your token', .78), T4b = w.letters('Litecoin', .78), T5 = w.letters('Live', 1.15);
   const cd = w.dish(1.6), cs = coins(6, 'yours', .95), T6 = w.letters('Creator', 1.25), F = [1, 2, 3, 4, 5].map(n => w.letters(n + '% fee', 1.45)), fee = t => { const u = cl((t - cho + .15) / 2.3); return u < .5 ? L(1, 5, ease(u / .5)) : L(5, 3, ease((u - .55) / .45)); };
   const T7 = w.letters('Up to 90%', .7), ten = coins(10, 'zkltc', .5), last = w.coin('arg', .5), big = w.dish(3.1);
@@ -12,12 +12,12 @@ export function launch(w, b, at) {
   const Q = ['Your token.', 'Your pool.', 'Your share.'].map(s => w.letters(s, 1.12));
   const blank = v => M.forEach(m => { m.userData.k.value = v; });
   const shots = [
-    // A. a blank takes its face
-    { a: 0, look: 'deep', go(t) { blank(ease((t - .5) / (tok - .2))); const k = 1 - Math.pow(1 - cl(t / (tok + .5)), 2.6); put(Y, 2.35, 1.2, 0, 0, L(-1.5, -.16, 1 - (1 - cl(t / (tok + .2))) ** 2.2), 0); T1.position.set(-1.8, 0, .4); T1.rise(t, tok - .3); return { pos: V([3.1, 1.5, 3.5], [.1, 1.8, 9.9], k), at: V([2.35, 1.2, 0], [.15, 1.1, 0], k), roll: L(-.08, 0, k), fov: 35, lens: .05 }; } },
+    // A. your token: it exists already
+    { a: 0, look: 'deep', go(t) { blank(1); const k = 1 - Math.pow(1 - cl(t / (tok + .5)), 2.6); put(Y, 2.35, 1.2, 0, 0, L(-1.5, -.16, 1 - (1 - cl(t / (tok + .2))) ** 2.2), 0); T1.position.set(-1.8, 0, .4); T1.rise(t, tok - .3); return { pos: V([3.1, 1.5, 3.5], [.1, 1.8, 9.9], k), at: V([2.35, 1.2, 0], [.15, 1.1, 0], k), roll: L(-.08, 0, k), fov: 35, lens: .05 }; } },
     // B. and there is nobody there
     { a: mkt - .55, look: 'cold', go(t) { blank(1); put(Y, 0, 1.2, 0, 0, .3 * Math.sin((t - mkt) * .9), 0); T2.position.set(0, 0, 3.6); T2.rise(t, mkt - .3); const k = io(t, mkt - .55, l2 + .1); return { pos: V([1.4, 2.4, 10.2], [-.6, 3.8, 15.0], k), at: V([.1, .85, .4], [0, .95, 0], k), fov: 35, lens: .05 }; } },
     // C. a pool comes up under it
-    { a: l2 - .12, look: 'deep', go(t) { blank(1); const u = ease((t - l2 + .1) / (home - l2 + .35)), y = L(-.6, 0, u); put(dh, 2.2, y, 0); dh.ring(ease((t - opn + .1) / 1.1), 3.2); put(Y, 2.2, L(1.2, 1.42, u) + Math.sin(t * 1.8) * .02, 0, 0, L(.5, -.18, io(t, l2, l3)), 0); T3.position.set(-1.75, 0, .4); T3.rise(t, home - .4); const k = io(t, l2 - .1, l3); return { pos: V([2.4, 1.1, 8.0], [.1, 2.2, 9.7], k), at: V([.7, 1.05, 0], [.2, 1.05, 0], k), fov: 35, lens: .055 }; } },
+    { a: l2 - .12, look: 'deep', go(t) { blank(1); const u = ease((t - opn + .45) / 1.15), y = L(-.6, 0, u); put(dh, 2.2, y, 0); dh.ring(ease((t - home + .75) / 1.0), 3.2); put(Y, 2.2, L(1.2, 1.42, u) + Math.sin(t * 1.8) * .02, 0, 0, L(.5, -.18, io(t, l2, l3)), 0); T3.position.set(-1.98, 0, .4); T3.rise(t, home - .4); const k = io(t, l2 - .1, l3); return { pos: V([2.4, 1.1, 8.0], [.1, 2.2, 9.7], k), at: V([.7, 1.05, 0], [.2, 1.05, 0], k), fov: 35, lens: .055 }; } },
     // D. your token on one side, Litecoin on the other
     { a: l3 - .12, look: 'deep', go(t) { P.fill(t, l3 - .5, ltc - l3 + .5); T4a.position.set(-2.15, 0, 4.4); T4b.position.set(2.15, 0, 4.4); T4a.rise(t, tk3 - .15); T4b.rise(t, ltc - .3); const k = io(t, l3 - .1, open3); return { pos: V([-3.6, 5.6, 11.4], [.6, 4.4, 12.2], k), at: V([-.1, .4, 1.5], [0, .6, 1.2], k), roll: L(-.06, 0, k), fov: 34, lens: .055 }; } },
     // E. open
