@@ -9,7 +9,7 @@ low = librosa.onset.onset_strength(y=librosa.effects.preemphasis(m, coef=-.95), 
 # --- the spoken lines, by beat from "Giga": eight hundred on 16, Litecoin on 40, Argent on 64, last hit on 72
 LEN, W = json.load(open('../len.json')), json.load(open('../words.json')); w = lambda k, x, n=0: [a for a, _, z in W[k] if z == x][n]; LEAD = .06; HEAD = 1.0; HIT = 72; RING = 3.3
 KEY = {'exp4': (w('exp4', 'eight'), 16), 'exp6': (w('exp6', 'litecoin'), 40), 'exp9': (w('exp9', 'argent'), 64)}; G = {'exp1': .6}; H1 = HEAD + LEN['exp1'] + .6 + w('exp2', 'giga') - LEAD
-t = HEAD + LEN['exp1'] + .6 + LEN['exp2']; prev = 'exp2'; ks = [f'exp{i}' for i in range(3, 10)]; run = []; W8 = {'exp2': 1.0, 'exp3': 1.0, 'exp4': .8, 'exp5': 1.25, 'exp6': 1.1, 'exp7': .85, 'exp8': 1.05}
+t = HEAD + LEN['exp1'] + .6 + LEN['exp2']; prev = 'exp2'; ks = [f'exp{i}' for i in range(3, 10)]; run = []; W8 = {'exp2': 1.0, 'exp3': 1.0, 'exp4': 1.0, 'exp5': 1.05, 'exp6': 1.1, 'exp7': .85, 'exp8': 1.05}
 for k in ks:
     run.append(prev); t += LEN[k]
     if k in KEY: x = H1 + KEY[k][1] * B + LEAD - KEY[k][0] - (t - LEN[k]); z = sum(W8[r] for r in run); G.update({r: x * W8[r] / z for r in run}); t += x; run = []

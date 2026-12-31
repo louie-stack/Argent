@@ -10,6 +10,6 @@ class P(BasePen):
     def _lineTo(s, a): s.add('lineTo', a)
     def _curveToOne(s, a, b, c): s.add('curveTo', a, b, c)
     def _qCurveToOne(s, a, b): s.add('qCurveTo', a, b)
-for c in string.ascii_letters + string.digits + " .,'%:+$&" if len(sys.argv) > 2 else string.ascii_letters + string.digits + " .,'%:+$": p = P(); n = cm[ord(c)]; gs[n].draw(p); O[c] = [f['hmtx'][n][0] / U, p.v]
+for c in string.ascii_letters + string.digits + " .,'\u2019%:+$&" if len(sys.argv) > 2 else string.ascii_letters + string.digits + " .,'%:+$": p = P(); n = cm[ord(c)]; gs[n].draw(p); O[c] = [f['hmtx'][n][0] / U, p.v]
 if len(sys.argv) > 2: O['L'][1] = [['moveTo', .074, 0], ['lineTo', .074, .71], ['lineTo', .226, .71], ['lineTo', .226, .128], ['lineTo', .553, .128], ['lineTo', .553, 0]]      # Geist's variable L crosses itself
 json.dump(O, open(sys.argv[2] if len(sys.argv) > 2 else H + '/tex/letters.json', 'w'), separators=(',', ':')); print(len(O), {x[0] for g in O.values() for x in g[1]})

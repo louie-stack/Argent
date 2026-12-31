@@ -19,13 +19,17 @@
 4. **For Louie:** two Vercel projects deploy from this repo, `argent` and `argent-g6ix`. Both publish on every push. If only one is needed, he can disconnect the other in Vercel, after checking which one owns argent-chi.vercel.app.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
+## Round 23: "we", not "they" (2026-12-31, local only)
+- The section is called "Our experience", so the reel and the text beside it now speak in the first person as Apex Labs: "Argent is new. We're not.", "We built it.", "our reward system". Keep "we" in anything added to this section.
+- UNCONFIRMED: that Apex Labs is happy to be quoted as "we" for Argent. It rests on Argent's docs, which say Argent is built by Apex Labs, the team behind GIGA DEX.
+
 ## Round 22: the reel is about the team, and two new tokens (2026-12-31, local only)
 - **Voice**: the name is written "Giga Dex" in the script, so the narrator says it as two words. In capitals the voice spelled out the letters. Keep it that way in any new take; captions still show GIGA DEX.
 - **Story**: act one is the record (Apex Labs, a working exchange, swaps, stocks, creator pools, "They built it.", $850M+, Cantina's review). Act two is what it brings to Litecoin, on Argent's own test app: trade, earn, open new markets, a place for new LitVM projects to trade. The "$40M in a day" line is gone.
 - **Ending**: "Argent" lands 8 beats before the track's real last hit; the coin turns once and settles on that hit, then it rings out in a room (`vo2/d3/bed_exp.py`). Before, the music died half a second after the name.
 - **Real material**: 25 zkLTC for 1,209.96 USDC.arb is the quote testnetargentdex.com gave on 2026-12-31. It is test money. The empty figure columns behind "New markets." are faded out. The night sea is the app's own background. The coins falling into a pool stand for new projects; no real project is named.
 - **Tokens**: LITVM is black glass in a steel frame with the blue piece lit; veARG is the ARG coin held in a blue padlock. `gen/kit/tokens.py` (which: litvm, vearg), then `tok20_vearg.py`.
-- Render: `SMP=36 bash run19.sh exp 48.07`. Page preview: seconds 9.05 to 17.05 of the film at 1280x720.
+- Render: `SMP=36 bash run19.sh exp 48.18`. Page preview: seconds 9.05 to 17.05 of the film at 1280x720.
 
 ## Round 21: the reel rebuilt around the real GIGA DEX (2026-12-31, local only)
 - The first reel (850 coins, one per $1M) is gone: it sounded like each coin was worth a million. The new one lives in GIGA's own red and black world.
