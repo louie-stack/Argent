@@ -117,13 +117,13 @@ export async function makeWorld(canvas) {
   const hideAll = () => { all.forEach(o => { o.visible = false; }); floorG.visible = true; };
 
   // ---- round 15: headlines as real 3D letters that rise out of the floor, a coin the size of the stage, dry pools ----
-  const GLY = await fetch('/__film/tex/letters.json').then(r => r.json()), LG = {};
-  const letterGeo = (c, d) => LG[c + d] || (LG[c + d] = (() => { const p = new THREE.ShapePath(); let x = 0, y = 0; for (const [k, ...a] of GLY[c][1]) { if (k === 'moveTo') p.moveTo(a[0], a[1]); else if (k === 'lineTo') p.lineTo(a[0], a[1]); else if (k === 'curveTo') p.bezierCurveTo(...a); else if (k === 'qCurveTo') { for (let i = 0; i < a.length - 2; i += 2) { const e = i + 4 >= a.length ? [a[i + 2], a[i + 3]] : [(a[i] + a[i + 2]) / 2, (a[i + 1] + a[i + 3]) / 2]; p.quadraticCurveTo(a[i], a[i + 1], ...e); } } if (k !== 'closePath') { x = a[a.length - 2]; y = a[a.length - 1]; } }
+  const GLY = await fetch('/__film/tex/letters.json').then(r => r.json()), GL2 = await fetch('/__film/tex/letters_geist.json').then(r => r.ok ? r.json() : GLY), LG = {};
+  const letterGeo = (c, d, G = GLY) => LG[c + d + (G === GL2)] || (LG[c + d + (G === GL2)] = (() => { const p = new THREE.ShapePath(); let x = 0, y = 0; for (const [k, ...a] of G[c][1]) { if (k === 'moveTo') p.moveTo(a[0], a[1]); else if (k === 'lineTo') p.lineTo(a[0], a[1]); else if (k === 'curveTo') p.bezierCurveTo(...a); else if (k === 'qCurveTo') { for (let i = 0; i < a.length - 2; i += 2) { const e = i + 4 >= a.length ? [a[i + 2], a[i + 3]] : [(a[i] + a[i + 2]) / 2, (a[i + 1] + a[i + 3]) / 2]; p.quadraticCurveTo(a[i], a[i + 1], ...e); } } if (k !== 'closePath') { x = a[a.length - 2]; y = a[a.length - 1]; } }
     const g = new THREE.ExtrudeGeometry(p.toShapes(true), { depth: d, bevelEnabled: true, bevelSize: .006, bevelThickness: .008, bevelSegments: 3, curveSegments: 14 }); return g; })());
   // letters(text, size): a group whose baseline is at y = 0 and which is centred on x. rise(t, a, b): up out of the floor from a, gone by b
   function letters(txt, size = 1, o = {}) {
     const G = new THREE.Group(), mat = new THREE.MeshPhysicalMaterial({ color: o.c || 0xf3f5f8, roughness: .42, clearcoat: .3, emissive: o.e || 0xffffff, emissiveIntensity: o.ei === undefined ? .34 : o.ei, fog: false }), tr = o.ls === undefined ? -.032 : o.ls; let x = 0; const ms = [];
-    for (const c of txt) { const adv = GLY[c][0]; if (GLY[c][1].length) { const m = new THREE.Mesh(letterGeo(c, o.d || .11), mat); m.castShadow = true; m.x0 = x; ms.push(m); G.add(m); } x += adv + tr; }
+    const FN = o.geist ? GL2 : GLY; for (const c of txt) { const adv = FN[c][0]; if (FN[c][1].length) { const m = new THREE.Mesh(letterGeo(c, o.d || .11, FN), o.mats ? o.mats : mat); m.castShadow = true; m.x0 = x; ms.push(m); G.add(m); } x += adv + tr; }
     ms.forEach(m => { m.position.x = m.x0 - x / 2; }); G.scale.setScalar(size); G.wid = x * size; G.mat = mat; G.visible = false;
     G.rise = (t, a, b = 1e9, st = .028) => { let any = false; ms.forEach((m, i) => { const u = (t - a - i * st) / .62, k = u <= 0 ? 0 : 1 - Math.pow(1 - cl(u), 4), z = ease((t - b - i * st * .5) / .4); m.position.y = -(1 - k) * 1.05 - z * 1.05; m.visible = k > 0 && z < 1; any = any || m.visible; }); G.visible = any; };
     G.show = () => { ms.forEach(m => { m.position.y = 0; m.visible = true; }); G.visible = true; }; G.ms = ms; scene.add(G); all.push(G); return G;
@@ -151,7 +151,7 @@ export async function makeWorld(canvas) {
   // a vote: a small card with a tick on it
   const votM = (() => { const c = document.createElement('canvas'); c.width = 384; c.height = 264; const g = c.getContext('2d'); g.fillStyle = '#eceff3'; g.fillRect(0, 0, 384, 264); g.strokeStyle = '#1c212a'; g.lineWidth = 30; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(128, 136); g.lineTo(174, 184); g.lineTo(262, 82); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; const f = new THREE.MeshStandardMaterial({ map: t, roughness: .6 }), e = new THREE.MeshStandardMaterial({ color: 0xdfe3e9, roughness: .6 }); return [e, e, e, e, f, f]; })(), votG = new THREE.BoxGeometry(.6, .4125, .022);
   function vote(s = 1) { const m = new THREE.Mesh(votG, votM); m.castShadow = true; m.scale.setScalar(s); m.visible = false; scene.add(m); all.push(m); return m; }
-  LOOK.cold = ['#23272e', '#1c2026', .82, 1.75]; LOOK.deep = ['#161b25', '#10182a', .95, 2.1];
+  LOOK.giga = ['#0c0b0b', '#0c0b0b', .55, 1.5]; LOOK.cold = ['#23272e', '#1c2026', .82, 1.75]; LOOK.deep = ['#161b25', '#10182a', .95, 2.1];
   await Promise.all(wait);
 
   // ---- accumulate ----
@@ -181,12 +181,12 @@ export async function makeWorld(canvas) {
       cam.setViewOffset(W, H, c - .5, d - .5, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       const la = b * TAU, lr = Math.sqrt(a) * 1.7; keyL.position.set(KP.x + Math.cos(la) * lr, KP.y, KP.z + Math.sin(la) * lr); J.value.set(c - .5, d - .5);
       R.toneMapping = THREE.NoToneMapping; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
-      renderMirror(MF, [floor, ...liquids, ...texts.filter(m => m.visible)]); renderMirror(ML, [floor, ...liquids]);
+      if (!C.flat) { renderMirror(MF, [floor, ...liquids, ...texts.filter(m => m.visible)]); renderMirror(ML, [floor, ...liquids]); }
       R.setRenderTarget(one); R.render(scene, cam);
       quad.material = add; add.uniforms.k.value = 1 / N; R.autoClear = false; R.setRenderTarget(acc); R.render(qs, qc); R.autoClear = true;
     }
     quad.material = blur; blur.uniforms.m.value = acc.texture; blur.uniforms.th.value = 1.15; blur.uniforms.d.value.set(1.6 / (W / 4), 0); R.setRenderTarget(g2); R.render(qs, qc); blur.uniforms.m.value = g2.texture; blur.uniforms.th.value = 0; blur.uniforms.d.value.set(0, 1.6 / (H / 4)); R.setRenderTarget(g1); R.render(qs, qc);
-    quad.material = fin; fin.uniforms.fade.value = C.fade === undefined ? 1 : C.fade; fin.uniforms.s.value = 0; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.setRenderTarget(null); R.render(qs, qc);
+    quad.material = fin; fin.uniforms.fade.value = C.fade === undefined ? 1 : C.fade; fin.uniforms.s.value = 0; R.toneMapping = C.flat ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; fin.toneMapped = !C.flat; R.toneMappingExposure = 1.05; R.setRenderTarget(null); R.render(qs, qc);
   }
   return { letters, stage, dish, vote, sideM, R, scene, cam, trail, panel, look, hideAll, floorG, coin, pool, collar, words, bead, shot, ceramic, glow, metal, blankable };
 }

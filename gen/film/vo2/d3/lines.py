@@ -38,13 +38,14 @@ L.update({      # earn and launch, round 17 (facts: research/live docs: liquidit
  'launch7': "Your token. Your pool. Your share.",
  'launch8': "That's creating a pool on Argent.",
 })
-L.update({      # our experience, round 20 (facts: api.llama.fi/summary/dexs/giga, docs.gigadex.fi/security, Cantina report 3 Sep 2026)
+L.update({      # our experience, round 21: the real GIGA DEX (facts: www.gigadex.fi, api.llama.fi/summary/dexs/giga, Cantina report 3 Sep 2026)
  'exp1': "Argent is new. The team behind it isn't.",
- 'exp2': "They're called Apex Labs. They made an exchange called GIGA DEX, on Robinhood Chain.",
- 'exp3': "Since July, people have traded more than eight hundred and fifty million dollars on it.",
- 'exp4': "Over forty million of that came in a single day.",
- 'exp5': "They had it checked, too. A security firm called Cantina went through its reward system. No critical issues. No high ones. No medium ones.",
- 'exp6': "Every contract is out in the open, so anyone can look inside.",
- 'exp7': "And once a pool is live, nobody can change it. Not even the team.",
- 'exp8': "Now, that same team is building for Litecoin. And they're calling it Argent.",
+ 'exp2': "Apex Labs already runs an exchange. It's called GIGA DEX.",
+ 'exp3': "You can swap crypto on it.",
+ 'exp4': "You can trade tokenised stocks. Nvidia. Apple. The S and P five hundred.",
+ 'exp5': "And if you make a pool for your own token, you get a share of every trade.",
+ 'exp6': "Since July, people have traded more than eight hundred and fifty million dollars on it.",
+ 'exp7': "Over forty million of that came in a single day.",
+ 'exp8': "Cantina, a security firm, checked its reward system. No critical issues. No high ones. No medium ones.",
+ 'exp9': "Now the same team is building for Litecoin. This is Argent.",
 })
