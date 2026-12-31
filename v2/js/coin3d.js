@@ -1,6 +1,6 @@
 // The struck coins, drawn in one fixed overlay.
 // 1. A block of a thousand ARG coins beside one Litecoin: 999 stack up as the section arrives, then the last one drops into the empty place.
-// 2. The token family (LTC, zkLTC, ARG, veARG, LITVM): one coin per [data-tok] anchor.
+// The token family is five rendered stills (img/tok20, gen/kit/tokens.py).
 import * as THREE from '../vendor/three.module.min.js';
 import { studioEnv } from './coins.js';
 
@@ -29,7 +29,7 @@ export function initCoin3d(canvas) {
   const geo = new THREE.CylinderGeometry(1, 1, 0.13, 160, 1); geo.rotateX(Math.PI / 2);
   // the caps are flat, but shaded as if very slightly domed: a straight-on coin still gets a sweep of light
   { const n = geo.attributes.normal, q = geo.attributes.position; for (let i = 0; i < n.count; i++) if (Math.abs(n.getZ(i)) > .9) { const v = new THREE.Vector3(q.getX(i) * .15, q.getY(i) * .15, Math.sign(n.getZ(i))).normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
-  const SILVER = 0xe6e9ee, AZURE = 0x3e60ff;
+  const SILVER = 0xe6e9ee;
   const side = c => new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: .2, normalMap: eN });
   const face = ([n, r], c) => new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 1, roughnessMap: r, normalMap: n, normalScale: new THREE.Vector2(1.25, 1.25), clearcoat: .4, clearcoatRoughness: .15 });
   // cylinder groups: 0 side, 1 the cap that faces the camera, 2 the back
@@ -40,40 +40,14 @@ export function initCoin3d(canvas) {
   const room = studioEnv(renderer, true); coin.geometry = geo.clone(); coin.geometry.scale(1, 1, 1.34);
   coin.material.forEach((m, i) => { m.envMap = room; m.envMapIntensity = 1.35; m.color.set('#e8ebf0'); if (i) { m.normalScale.set(1.15, 1.15); m.clearcoat = .3; m.clearcoatRoughness = .2; } });
 
-  // ---- token family (built when the section comes near, so the first load stays light) ----
-  const toks = [...document.querySelectorAll('[data-tok]')].map(el => ({ el, k: el.dataset.tok, g: null }));
-  function mintTokens() {
-    if (mintTokens.done) return; mintTokens.done = true;
-    for (const t of toks) {
-      const g = new THREE.Group(); g.visible = false;
-      if (t.k === 'arg') g.add(mk(argF, argB));
-      else if (t.k === 'vearg') {
-        // the ARG coin, held: a white ceramic collar and six keys, one for each month of the lock
-        const c = mk(argF, argB); c.scale.setScalar(.72); g.add(c);
-        const pts = [[.75, -.1], [.75, .1], [.78, .13], [.95, .13], [1, .08], [1, -.08], [.95, -.13], [.78, -.13], [.75, -.1]].map(p => new THREE.Vector2(...p));
-        const ring = new THREE.LatheGeometry(pts, 160); ring.rotateX(Math.PI / 2);
-        g.add(new THREE.Mesh(ring, new THREE.MeshPhysicalMaterial({ color: 0xdfe3ea, roughness: .34, clearcoat: .5, clearcoatRoughness: .2 })));
-        t.keys = [];
-        for (let i = 0; i < 6; i++) {
-          const a = new THREE.TorusGeometry(.87, .026, 14, 48, Math.PI / 3 - .16);
-          const m = new THREE.MeshStandardMaterial({ color: 0x9aa3b2, metalness: .8, roughness: .3, emissive: 0x3a5cff, emissiveIntensity: 0 });
-          const k = new THREE.Mesh(a, m); k.position.z = .13; k.rotation.z = Math.PI / 2 - (i + 1) * Math.PI / 3 + .08; g.add(k); t.keys.push(m);
-        }
-      } else {
-        const tx = [F(`img/tok_${t.k}_n.webp`), F(`img/tok_${t.k}_r.webp`)];
-        g.add(mk(tx, tx, t.k === 'zkltc' ? AZURE : SILVER));
-      }
-      t.g = g; scene.add(g);
-    }
-  }
-  // prepared in quiet moments after load, one texture a frame, so nothing hitches when the row arrives
-  const tokSec = $('#tokens'), warm = [], dry = []; let warmed = false;
+  // prepared in quiet moments after load, one texture a frame, so nothing hitches when the block arrives
+  const sec = $('#supply'), warm = [], dry = []; let warmed = false;
   async function prewarm() {
-    if (warmed) return; warmed = true; mintTokens(); stack(); const seen = new Set();
+    if (warmed) return; warmed = true; stack(); const seen = new Set();
     scene.traverse(o => [].concat(o.material || []).forEach(m => ['normalMap', 'roughnessMap'].forEach(k => m[k] && seen.add(m[k]))));
-    warm.push(...seen); toks.forEach(o => { o.g.visible = true; }); coin.visible = pile.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} toks.forEach(o => { o.g.visible = false; }); dry.push(...toks.map(o => o.g), pile);
+    warm.push(...seen); coin.visible = pile.visible = true; try { await renderer.compileAsync(scene, camera); } catch (e) {} dry.push(pile);
   }
-  if (tokSec) { setTimeout(() => (window.requestIdleCallback || setTimeout)(prewarm), 2600); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { prewarm(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(tokSec); }
+  if (sec) { setTimeout(() => (window.requestIdleCallback || setTimeout)(prewarm), 2600); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { prewarm(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(sec); }
 
   const camera = new THREE.PerspectiveCamera(18, 1, .1, 100), D = 40; camera.position.set(0, 0, D);
   let vw = 1, vh = 1, wpp = 1;
@@ -116,7 +90,8 @@ export function initCoin3d(canvas) {
     const mats = mk(argF, argB).material; mats.forEach((m, i) => { m.envMap = room; m.envMapIntensity = 1.35; m.color.set('#e8ebf0'); if (i) m.normalScale.set(1, 1); });
     block = new THREE.InstancedMesh(g, mats, cells.length); block.frustumCulled = false; const col = new THREE.Color();
     cells.forEach((c, i) => block.setColorAt(i, col.setScalar(c.tone))); pile.add(block);
-    const t = { k: 'ltc' }, tx = [F(`img/tok_${t.k}_n.webp`), F(`img/tok_${t.k}_r.webp`)]; ltc = mk(tx, tx); ltc.geometry = coin.geometry; ltc.material.forEach(m => { m.envMap = room; m.envMapIntensity = 1.35; });
+    const tx = [F('img/tok_ltc_n.webp'), F('img/tok_ltc_r.webp')]; ltc = mk(tx, tx, 0x1c4fa3);   // Litecoin blue, like its token
+    ltc.geometry = coin.geometry; ltc.material.forEach(m => { m.envMap = room; m.envMapIntensity = 1.35; });
     ltc.quaternion.copy(flat); ltc.position.set(-9.6, LAY / 2, 6).applyAxisAngle(UP, -YAW); pile.add(ltc);
     // soft contact shadows
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(8,10,14,.85)'); gr.addColorStop(.55, 'rgba(8,10,14,.5)'); gr.addColorStop(1, 'rgba(8,10,14,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
@@ -150,18 +125,6 @@ export function initCoin3d(canvas) {
     Qa.setFromRotationMatrix(M4.extractRotation(pile.matrixWorld)).multiply(flat); if (up > 0) Qa.premultiply(Qb.setFromAxisAngle(X, -(1 - ss(q)) * TAU)); coin.quaternion.copy(Qa);
   }
 
-  function tokens() {
-    if (!mintTokens.done) return;
-    for (const o of toks) {
-      const r = o.el.getBoundingClientRect(), vis = r.bottom > -40 && r.top < vh + 40 && r.right > -40 && r.left < vw + 40;
-      o.g.visible = vis; if (!vis) continue;
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, off = (cx - vw * .5) / vw;
-      put(o.g, cx, cy + Math.sin(t * .9 + cx * .004) * 4, r.width / 2);
-      o.g.rotation.set(-.1 + my * .22, off * (vw < 900 ? 0 : .7) + mx * .3 + Math.sin(t * .5 + o.el.offsetLeft) * .05, 0);
-      if (o.keys) { const on = cl((vh * .85 - cy) / (vh * .45)) * 6.2; o.keys.forEach((m, i) => { m.emissiveIntensity = 2.4 * cl(on - i); }); }
-    }
-  }
-
   let blank = false;
   function frame(now) {
     const dt = Math.min((now - last) / 1000, .05); last = now; if (!still) t += dt;
@@ -171,8 +134,8 @@ export function initCoin3d(canvas) {
       const g = dry.pop(), v = coin.visible; coin.visible = false; g.visible = true; g.position.set(0, 0, 0); g.scale.setScalar(1);
       renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); for (const y of [0, Math.PI]) { g.rotation.set(0, y, 0); renderer.render(scene, camera); } renderer.setScissorTest(false); g.visible = false; coin.visible = v;
     }
-    if (land) thousand(); tokens();
-    const any = coin.visible || pile.visible || toks.some(o => o.g && o.g.visible);
+    if (land) thousand();
+    const any = coin.visible || pile.visible;
     if (any || !blank) renderer.render(scene, camera); blank = !any;
     requestAnimationFrame(frame);
   }

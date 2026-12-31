@@ -1,7 +1,12 @@
 # ARGENT HOMEPAGE: START HERE
 
 ## Next session: start with this
-1. **Ask Louie for feedback on the live page**, his and Argent's. Everything through round 19 is live. No notes are waiting and nothing is half-built.
+1. **Round 20 is built and committed locally, NOT pushed.** The live page is still round 19. Louie looks at http://127.0.0.1:5191/ (`node tools/serve.js 5191`) or the single file, then says push.
+2. **To confirm with Argent (UNCONFIRMED):**
+   - **The reel "Our experience" was made from public facts only.** Do they approve it, and do they have footage or milestones of their own to add?
+   - It says Apex Labs built GIGA DEX. Only Argent's own docs say so.
+   - "Once a pool is live, nobody can change it" is about pool contracts. GIGA's other contracts can be upgraded by the team, so never widen that line.
+   - GIGA's volume has dropped: $36M in the last 30 days against $876M in all. "$850M+ since July 2026" is true; nothing on the page or in the reel suggests a current rate.
 2. **Questions for Argent, not asked yet:**
    - **Why 19% for the ARGENT Machine?** Their docs give the share (15.96B of 84B ARG) but no reason for that number. The film and an FAQ answer state it; neither explains it.
    - The films say "lock your ARG" without the separate staking step, and "Litecoin" for zkLTC. Are they happy with that?
@@ -11,6 +16,18 @@
 3. **Two links to click once by hand:** defillama.com/protocol/giga (the $850M+ figure) and the X link. Both block our automated check.
 4. **For Louie:** two Vercel projects deploy from this repo, `argent` and `argent-g6ix`. Both publish on every push. If only one is needed, he can disconnect the other in Vercel, after checking which one owns argent-chi.vercel.app.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
+
+## Round 20: review notes, then the phone (2026-12-31, local only)
+- **Nav**: "What you can do" is gone (it only jumped one screen down); "Team" is "Our experience". The footer has the same names in the same order, and no Creator link.
+- **One positioning line everywhere**: "LitVM's native DEX and liquidity hub" (hero, footer, page title, share text).
+- **Tokens**: five rendered stills that differ in colour and shape: LTC Litecoin blue, zkLTC lit azure glass, ARG silver with the azure stroke, veARG a silver padlock, LITVM black. One line of text each. `gen/kit/tokens.py`, `run_tok20.sh`, `tok20_post.py` -> `v2/img/tok20/`. They replaced live 3D coins, so the page does less work. The single LTC beside the thousand ARG, and the Litecoin icon lower down, are Litecoin blue too.
+- **Our experience** (`#experience`) replaces "Trace it": the 45 s reel and three facts that link to their source.
+- **The reel** is film key `exp`: scenes `gen/film/exp.js`, music and line timing `vo2/d3/bed_exp.py` (Pixabay 499581, cut on its own beat; it also writes the pauses into `film.js`), real daily volumes in `giga_daily.json`. 850 coins fall, one per $1M. Render: `bash run19.sh exp 45.2`; the first 16 s were redone at 44 samples because the falling coins showed stepped blur.
+- **Phone** (`@media (max-width:760px)` in main.css): hero fits one screen; top bar leaves as you read down; a bottom bar holds "Open testnet app"; the three cards are a swiped row with dots; full-screen menu; every target is 44 px or more, no text under 14 px. Length 8.7 screens, was 10.2.
+- **Phone film player**: title, film, the whole script following along (tap a line to jump), next film. Pull down to close. Sideways shows only the film. Desktop player unchanged.
+- **Tablet and sideways phone**: finger-sized targets through `(pointer:coarse)`.
+- **New checks**: `tools/phone.js` (screens, overflow, small targets), `tools/touch.js` (menu, swipe, bars, player; prints ok/FAIL), `tools/desk.js` (one shot per section).
+- Checked: 1440, 1536 and 1920 wide, 768, 430, 390, 360, and 844x390 sideways; every film button at two sizes; section joins; links. Not checked: a real iPhone or Android phone, and the voice and music by ear.
 
 ## Where we left off (2026-12-30, round 19 is LIVE)
 - **Live:** https://argent-chi.vercel.app, pushed 2026-12-30 (rounds 10 to 19 together; before that it showed round 9).
@@ -38,12 +55,13 @@
 - FAQ is titled "Frequently asked questions." and has a fourth question, on the ARGENT Machine. UNCONFIRMED: its wording is mine, from their docs.
 - `gen/gpu.sh <command>` runs a heavy render while holding a lock shared with other sessions on this computer.
 
-## The four films: how to change one (run from `gen/film/`)
+## The five films: how to change one (run from `gen/film/`)
 | Film | Scenes | Length | Music |
 |---|---|---|---|
 | different | `different.js` | 56 s | Pixabay 641826, `vo2/d3/bed.py` |
 | trade | `trade.js` | 47 s | Pixabay 133249, `vo2/d3/softbed.py` |
 | earn ("Earn fees") | `earn.js` + `common.js` | 48 s | same track, `soft_earn` |
+| exp ("Our experience") | `exp.js` | 45 s | Pixabay 499581, `vo2/d3/bed_exp.py` |
 | launch ("Create a pool") | `launch.js` + `common.js` | 46 s | same track, `soft_launch` |
 1. **Words:** change the line in `vo2/lines.py`, `vo2/d3/lines.py` and `vo2/text.json`. Record in `vo2/d3` with `gen.py v_echo <seeds> <keys>`, score with `score1.py`, put the take in `vo2/picks.json`, then `python prep.py <keys>` in `vo2`. Timing between lines is PACE in `film.js`.
 2. **Look:** `node shoot.js <film> still <dir> t1,t2 4` gives stills at those seconds. Look at them before rendering.

@@ -27,8 +27,28 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   const nav = $('#nav'), sheet = $('#sheet'), menuBtn = $('#menuBtn');
   const go = (href) => { const el = $(href); if (!el) return; const y = el.getBoundingClientRect().top + scrollY - 70 + (el.matches('.ltcq') ? -50 : el.matches('.wrap') ? Math.max(0, parseFloat(getComputedStyle(el).paddingTop) - 48) : 70); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); };
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const h = a.getAttribute('href'); if (h.length < 2) return; e.preventDefault(); setMenu(false); go(h); }));
-  function setMenu(open) { nav.classList.toggle('is-open', open); sheet.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open); sheet.setAttribute('aria-hidden', !open); }
+  const phone = matchMedia('(max-width:760px)');
+  function setMenu(open) { if (lenis) lenis[open ? 'stop' : 'start'](); document.documentElement.classList.toggle('is-menu', open); sheet.inert = !open; nav.classList.toggle('is-open', open); sheet.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open); sheet.setAttribute('aria-hidden', !open); }
   menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+
+  sheet.inert = true; addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
+  matchMedia('(min-width:1001px)').addEventListener('change', e => e.matches && setMenu(false));
+
+  // phones: the top bar leaves while you read down, the bottom bar holds the way in between the hero and the last call
+  const dock = $('#dock'); let lastY = scrollY, turn = scrollY, heroGone = false, endSeen = false;
+  const dockSet = () => { const on = phone.matches && heroGone && !endSeen; dock.classList.toggle('is-on', on); dock.inert = !on; };
+  new IntersectionObserver(([e]) => { heroGone = !e.isIntersecting && e.boundingClientRect.top < 0; dockSet(); }).observe($('.hero__cta'));
+  const tail = new Set(), tailIo = new IntersectionObserver(es => { es.forEach(e => tail[e.isIntersecting ? 'add' : 'delete'](e.target)); endSeen = tail.size > 0; dockSet(); }); [$('.end__band'), $('.foot')].forEach(el => tailIo.observe(el)); phone.addEventListener('change', dockSet); dockSet();
+  addEventListener('scroll', () => {
+    const y = Math.max(0, scrollY), d = y - lastY; if ((d > 0) !== (lastY > turn)) turn = lastY; lastY = y;
+    if (!phone.matches || y < 120 || y - turn < -24) nav.classList.remove('is-away'); else if (y - turn > 24 && !nav.classList.contains('is-open')) nav.classList.add('is-away');
+  }, { passive: true });
+
+  // phones: three ways as a swiped row, with dots that follow and can be pressed
+  const row = $('.cards'), cardsN = $$('.card'), dots = document.createElement('div'); dots.className = 'dots'; row.after(dots);
+  cardsN.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c.querySelector('h3').textContent); b.appendChild(document.createElement('i')); b.addEventListener('click', () => row.scrollTo({ left: c.offsetLeft - cardsN[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth' })); dots.appendChild(b); });
+  const mark = () => { const m = row.scrollWidth - row.clientWidth, i = m > 4 ? Math.round(row.scrollLeft / m * (cardsN.length - 1)) : 0; [...dots.children].forEach((b, k) => b.setAttribute('aria-current', k === i)); };
+  row.addEventListener('scroll', mark, { passive: true }); mark();
 
   // nav inverts over the sable chapters
   const darks = $$('.end__blue');
@@ -98,7 +118,7 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   const rail = $('#railFill');
   if (rail) { const rp = () => { const h = document.documentElement.scrollHeight - innerHeight; rail.style.transform = `scaleY(${h > 0 ? scrollY / h : 0})`; }; addEventListener('scroll', rp, { passive: true }); rp(); }
   // reveals
-  const rv = $$('.p, .supply__p, .chain li, .ltcq, .tk__txt, .tk__link, .card, .film, .diff__list li, .trace > a, .faq details, .end__p, .end .hero__cta');
+  const rv = $$('.p, .supply__p, .chain li, .ltcq, .tk__txt, .tk__link, .card, .film, .diff__list li, .exp__list li, .faq details, .end__p, .end .hero__cta');
   if (hasGsap && !reduce) {
     rv.forEach(el => gsap.fromTo(el, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
   }
@@ -107,16 +127,42 @@ const vio = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecti
   const FILMS = window.__films || {}, player = $('#player'), pv = $('#playerV');
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
   $$('[data-len]').forEach(b => { const f = FILMS[b.dataset.len]; b.textContent = f ? mmss(f.len) : ''; });
+  const ORDER = ['trade', 'earn', 'launch', 'different', 'exp'], NAME = { trade: 'Trade and swap', earn: 'Earn fees', launch: 'Create a pool', different: 'What makes Argent different', exp: 'Our experience' };
+  const pT = $('#playerT'), pC = $('#playerC'), pN = $('#playerN'), upright = matchMedia('(max-width:760px) and (orientation:portrait)');
+  let next = null;
+  function load(k, at = 0) {
+    const f = FILMS[k]; if (!f) return; const url = e => asset(`media/film_${k}.${e}`);
+    if (pv.dataset.k !== k) {
+      pv.dataset.k = k; pv.poster = url('jpg'); pv.src = url('mp4'); pC.replaceChildren(); pC.scrollTop = 0; lit = null;
+      const tr = Object.assign(document.createElement('track'), { kind: 'captions', srclang: 'en', label: 'English', src: url('vtt') }); pv.replaceChildren(tr);
+      tr.addEventListener('load', () => { if (pv.dataset.k !== k) return; pC.replaceChildren(...[...tr.track.cues].map(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.text.replace(/\s+/g, ' '); b._at = c.startTime; b.addEventListener('click', () => { pv.currentTime = c.startTime + .01; pv.play().catch(() => {}); }); return b; })); follow(); });
+      pT.textContent = NAME[k]; const at = ORDER.filter(x => FILMS[x]); next = at[(at.indexOf(k) + 1) % at.length];
+      pN.querySelector('img').src = asset(`media/film_${next}.jpg`); pN.querySelector('b').textContent = NAME[next]; pN.querySelector('em').textContent = mmss(FILMS[next].len);
+    }
+    pN.classList.remove('is-up'); words(); pv.currentTime = at; pv.play().catch(() => {});   // straight from the tap: nothing is preloaded, and a start time set early is honoured once it loads
+  }
+  // the whole script under the film: the line being spoken is lit, and stays near the top unless you are reading ahead
+  let held = 0, lit = null; ['touchmove', 'wheel'].forEach(n => pC.addEventListener(n, () => { held = performance.now(); }, { passive: true }));
+  function follow() { const L = [...pC.children]; let i = -1; L.forEach((b, k) => { if (b._at <= pv.currentTime + .08) i = k; }); const n = L[Math.max(0, i)]; if (!n || n === lit) return; lit = n; L.forEach((b, k) => { b.className = k === i ? 'is' : k < i ? 'was' : ''; }); if (performance.now() - held > 3500) pC.scrollTo({ top: Math.max(0, n.offsetTop - 22 - (i > 0 ? L[i - 1].offsetHeight : 0)), behavior: reduce ? 'auto' : 'smooth' }); }
+  pv.addEventListener('timeupdate', follow); pv.addEventListener('seeked', follow);
+  // held upright the words are set large under the film; on its side, or on a desktop, the player's own captions are there if wanted
+  function words() { const t = pv.textTracks[0]; if (t) { if (upright.matches) t.mode = 'hidden'; else if (t.mode === 'hidden') t.mode = 'disabled'; } }
+  upright.addEventListener('change', words);
   $$('[data-film]').forEach(b => b.addEventListener('click', () => {
-    const f = FILMS[b.dataset.film]; if (!f) return; const src = asset(`media/film_${b.dataset.film}.mp4`), at = (f.at || {})[b.dataset.at] || 0;
-    if (pv.dataset.k !== b.dataset.film) { pv.dataset.k = b.dataset.film; pv.poster = asset(`media/film_${b.dataset.film}.jpg`); pv.src = src; pv.replaceChildren(Object.assign(document.createElement('track'), { kind: 'captions', srclang: 'en', label: 'English', src: asset(`media/film_${b.dataset.film}.vtt`) })); }
-    player.showModal(); document.documentElement.classList.add('is-film'); if (lenis) lenis.stop();
-    pv.currentTime = at; pv.play().catch(() => {});   // straight from the click: nothing is preloaded, and a start time set early is honoured once it loads
+    const k = b.dataset.film, f = FILMS[k]; if (!f) return;
+    player.showModal(); document.documentElement.classList.add('is-film'); if (lenis) lenis.stop(); load(k, (f.at || {})[b.dataset.at] || 0);
   }));
   const shut = () => { if (player.open) player.close(); };
   if (player) {
-    player.addEventListener('close', () => { pv.pause(); document.documentElement.classList.remove('is-film'); if (lenis) lenis.start(); });
-    $('#playerX').addEventListener('click', shut); player.addEventListener('click', e => { if (e.target === player) shut(); }); pv.addEventListener('ended', () => setTimeout(shut, 900));
+    player.addEventListener('close', () => { pv.pause(); player.style.transform = ''; document.documentElement.classList.remove('is-film'); if (lenis) lenis.start(); });
+    $('#playerX').addEventListener('click', shut); player.addEventListener('click', e => { if (e.target === player && !upright.matches) shut(); });
+    pN.addEventListener('click', () => load(next));
+    pv.addEventListener('ended', () => { if (upright.matches) pN.classList.add('is-up'); else setTimeout(shut, 900); });
+    // pull down anywhere but the film itself to put it away
+    let y0 = null; const y = e => e.touches[0].clientY;
+    player.addEventListener('touchstart', e => { y0 = upright.matches && e.touches.length === 1 && e.target !== pv && !pC.contains(e.target) ? y(e) : null; }, { passive: true });
+    player.addEventListener('touchmove', e => { if (y0 !== null) player.style.transform = `translateY(${Math.max(0, y(e) - y0)}px)`; }, { passive: true });
+    player.addEventListener('touchend', e => { if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; if (d > 110) shut(); else player.style.transform = ''; });
   }
 
 })();

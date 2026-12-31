@@ -10,5 +10,5 @@ class P(BasePen):
     def _lineTo(s, a): s.add('lineTo', a)
     def _curveToOne(s, a, b, c): s.add('curveTo', a, b, c)
     def _qCurveToOne(s, a, b): s.add('qCurveTo', a, b)
-for c in string.ascii_letters + string.digits + " .,'%:+": p = P(); n = cm[ord(c)]; gs[n].draw(p); O[c] = [f['hmtx'][n][0] / U, p.v]
+for c in string.ascii_letters + string.digits + " .,'%:+$": p = P(); n = cm[ord(c)]; gs[n].draw(p); O[c] = [f['hmtx'][n][0] / U, p.v]
 json.dump(O, open(H + '/tex/letters.json', 'w'), separators=(',', ':')); print(len(O), {x[0] for g in O.values() for x in g[1]})

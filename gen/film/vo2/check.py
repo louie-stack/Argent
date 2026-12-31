@@ -1,7 +1,7 @@
 """Listen back to the finished films: transcript against the script, silences, and how far the voice sits above the music."""
 import json, re, subprocess as sp, sys, numpy as np, os
 os.chdir(os.path.dirname(os.path.abspath(__file__))); from faster_whisper import WhisperModel
-m = WhisperModel('small.en', device='cpu', compute_type='int8'); T = json.load(open('text.json')); O = {'trade': '^trade', 'earn': '^earn', 'launch': '^launch', 'different': '^(diff|hour|native|machine)'}
+m = WhisperModel('small.en', device='cpu', compute_type='int8'); T = json.load(open('text.json')); O = {'trade': '^trade', 'earn': '^earn', 'launch': '^launch', 'exp': '^exp', 'different': '^(diff|hour|native|machine)'}
 n = lambda s: re.sub('[^a-z]', '', s.lower().replace('90%', 'ninetypercent').replace('19%', 'nineteenpercent'))
 for f in sys.argv[1:] or O:
     p = f'../../../v2/media/film_{f}.mp4'; raw = sp.run(['ffmpeg', '-loglevel', 'error', '-i', p, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout; y = np.frombuffer(raw, np.float32)

@@ -3,9 +3,9 @@ import json, sys, os, re, subprocess as sp
 H = os.path.dirname(os.path.abspath(__file__)); V = H + '/../../v2/'; f, src = sys.argv[1:3]
 I = json.load(open(src.replace('.mp4', '.json'))); B = {k: v for k, v in I['beats'].items() if k != 'end'}; N = I['len']; T = json.load(open(H + '/vo2/text.json'))
 MUSIC = os.path.expanduser('~/kalqix-avail/public/audio/masking-the-masters_mixkit-552.mp3')      # Mixkit licence: free to use, no credit needed
-BED = {'trade': 24.24, 'earn': 72.73, 'launch': 121.2, 'different': 48.48}[f]                       # where each film enters the track (bar lines at 99 bpm)
-POST = {'trade': 4.75, 'earn': 4.3, 'launch': 2.7, 'different': 10.62}[f]
-BEDW = {'different': H + '/vo2/d3/bed.wav', 'trade': H + '/vo2/d3/soft_d.wav', 'earn': H + '/vo2/d3/soft_earn.wav', 'launch': H + '/vo2/d3/soft_launch.wav'}.get(f); BEDW = os.environ.get('BEDF') or BEDW      # a bed already cut to this film's hits (vo2/d3/bed.py)
+BED = {'exp': 0, 'trade': 24.24, 'earn': 72.73, 'launch': 121.2, 'different': 48.48}[f]                       # where each film enters the track (bar lines at 99 bpm)
+POST = {'exp': 14.6, 'trade': 4.75, 'earn': 4.3, 'launch': 2.7, 'different': 10.62}[f]
+BEDW = {'exp': H + '/vo2/d3/bed_exp.wav', 'different': H + '/vo2/d3/bed.wav', 'trade': H + '/vo2/d3/soft_d.wav', 'earn': H + '/vo2/d3/soft_earn.wav', 'launch': H + '/vo2/d3/soft_launch.wav'}.get(f); BEDW = os.environ.get('BEDF') or BEDW      # a bed already cut to this film's hits (vo2/d3/bed.py)
 LIFT = 'lutyuv=y=clip(val+2\\,16\\,235):v=val+1'      # gives back the 3 levels the frame conversion loses in the darks
 inp, fl = [], []
 for i, (k, (a, b)) in enumerate(B.items()): inp += ['-i', f'{H}/vo2/cut/{k}.wav']; fl.append(f'[{i}:a]aresample=48000,adelay={round(a * 1000)}:all=1[a{i}]')
@@ -21,7 +21,7 @@ if '--audio' in sys.argv: print(f, j['input_i'], j['input_tp'], j['input_lra']);
 sp.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-i', wav, '-map', '0:v', '-map', '1:a', '-af', f'volume={g:.2f}dB,alimiter=limit=0.84:level=0', *(['-vf', LIFT] if BEDW else []), '-c:v', 'libx264', '-preset', 'slower', '-crf', '26' if BEDW else '27', '-aq-mode', '3', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-ar', '48000', '-movflags', '+faststart', '-t', f'{N:.3f}', o + '.mp4'], check=True)
 sp.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(POST), '-i', src, *(['-vf', LIFT] if BEDW else []), '-frames:v', '1', '-q:v', '3', o + '.jpg'], check=True)
 ts = lambda s: f'{int(s//3600):02d}:{int(s//60)%60:02d}:{s%60:06.3f}'
-fix = lambda s: s.replace('A R G', 'ARG').replace('Lit V M', 'LitVM').replace('ninety percent', '90%').replace('nineteen percent', '19%').replace('Argent Machine', 'ARGENT Machine')
+fix = lambda s: s.replace('A R G', 'ARG').replace('Lit V M', 'LitVM').replace('ninety percent', '90%').replace('nineteen percent', '19%').replace('Argent Machine', 'ARGENT Machine').replace('eight hundred and fifty million dollars', '$850 million').replace('forty million', '$40 million')
 # captions: one sentence (or clause) at a time, on the words
 W = json.load(open(H + '/vo2/words.json')); cues = []
 for k, (a, b) in B.items():
