@@ -1,47 +1,55 @@
 # ARGENT HOMEPAGE: START HERE
 
+## Where we are (2026-12-31, rounds 20 to 23 are LIVE)
+- **Live:** https://argent-chi.vercel.app, pushed 2026-12-31 at 18:35 (it showed round 19 before). Nothing is waiting to be pushed.
+- **What went out:** the reviewer's notes and the phone redesign (round 20), the "Our experience" reel (21 to 23, first person, 48 s), new LITVM and veARG tokens (22).
+- **Checked on the live address after the push:** all 122 files match this repo (`python tools/livecheck.py`), all 9 film buttons play at 1536x776, the phone checks pass at 390x844, no page errors, every link opens except DefiLlama, which blocks our check.
+- **Not checked:** a real iPhone or Android phone, and the voice and music by ear.
+- **Louie has not commented on the first-person reel yet**, only said to publish. Expect notes on it.
+
 ## Next session: start with this
-1. **Rounds 20 and 21 are built and committed locally, NOT pushed.** The live page is still round 19. Louie looks at http://127.0.0.1:5191/ (`node tools/serve.js 5191`) or the single file, then says push.
-2. **To confirm with Argent (UNCONFIRMED):**
-   - **The reel "Our experience" was made from public facts only.** Do they approve it, and do they have footage or milestones of their own to add?
-   - It says Apex Labs built GIGA DEX. Only Argent's own docs say so.
-   - The reel shows GIGA DEX's own logo, screens and artwork, and the Nvidia, Apple and S&P 500 token logos as GIGA displays them. Are Apex Labs happy with that?
-   - Cantina's cover page reads "TRANTOR: GIGA-DEX" and names the client as Trantor, not Apex Labs. How are the two related? If it raises questions, drop the cover shot and keep the summary page.
+1. **To change something:** edit in `v2/`, look at it at http://127.0.0.1:5191/ (`node tools/serve.js 5191`) at 1536x776 and 390 wide, run `python tools/bundle2.py` and `node tools/bundlecheck.js`, commit. **Push only when Louie says so: pushing `main` publishes**, in about 20 seconds this time, several minutes before.
+   After a push: `python tools/livecheck.py` first and on its own, then `U=https://argent-chi.vercel.app/ node tools/player11.js <out> 1536 776` and `U=... node tools/touch.js <out>`. Run together they share the connection, and films fail to start in time.
+2. **To confirm with Argent (UNCONFIRMED), now public:**
+   - **Does Apex Labs approve the script?** The reel and the section speak as them ("We're Apex Labs"). That Apex Labs built GIGA DEX is stated only in Argent's own docs.
+   - **Who is Trantor?** Cantina's cover page reads "TRANTOR: GIGA-DEX", on screen for about two seconds as the voice says "our reward system". If there is no good answer, drop the cover shot (the shot marked "the report itself" in `exp.js`) and start on the results page.
+   - Are they happy with us showing GIGA DEX's logo, screens and artwork, and the Nvidia, Apple and S&P 500 token logos as GIGA displays them?
    - The report also lists 4 low and 2 informational issues. The reel says no critical, high or medium, and shows the full table.
-   - GIGA's volume has dropped: $36M in the last 30 days against $876M in all. "$850M+ since July 2026" is true; nothing on the page or in the reel suggests a current rate.
-2. **Questions for Argent, not asked yet:**
+   - GIGA's volume has dropped: $36M in the last 30 days against $876M in all (DefiLlama, 2026-12-31). "$850M+ since July 2026" is true, and the chart in the reel shows the drop.
+   - Do they have footage or milestones of their own to add?
+3. **Other questions for Argent, not asked yet:**
    - **Why 19% for the ARGENT Machine?** Their docs give the share (15.96B of 84B ARG) but no reason for that number. The film and an FAQ answer state it; neither explains it.
    - The films say "lock your ARG" without the separate staking step, and "Litecoin" for zkLTC. Are they happy with that?
    - The practice swap they asked for became a film button (round 12): tell them why.
    - Is @Argent_DEX the right X account? Can they confirm the zkLTC and LITVM descriptions, say plainly why veARG exists, and send a vector logo?
    - LitVM's wording for "Bridging real Litecoin isn't open yet".
-3. **Two links to click once by hand:** defillama.com/protocol/giga (the $850M+ figure) and the X link. Both block our automated check.
-4. **For Louie:** two Vercel projects deploy from this repo, `argent` and `argent-g6ix`. Both publish on every push. If only one is needed, he can disconnect the other in Vercel, after checking which one owns argent-chi.vercel.app.
+4. **Links to click once by hand:** defillama.com/protocol/giga (the $850M+ figure) blocks our automated check. The X link answered on 2026-12-31.
+5. **For Louie:** two Vercel projects deploy from this repo, `argent` and `argent-g6ix`. Both publish on every push. If only one is needed, they can disconnect the other in Vercel, after checking which one owns argent-chi.vercel.app.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
-## Round 23: "we", not "they" (2026-12-31, local only)
+## Round 23: "we", not "they" (2026-12-31, live)
 - The section is called "Our experience", so the reel and the text beside it now speak in the first person as Apex Labs: "Argent is new. We're not.", "We built it.", "our reward system". Keep "we" in anything added to this section.
 - UNCONFIRMED: that Apex Labs is happy to be quoted as "we" for Argent. It rests on Argent's docs, which say Argent is built by Apex Labs, the team behind GIGA DEX.
 
-## Round 22: the reel is about the team, and two new tokens (2026-12-31, local only)
+## Round 22: the reel is about the team, and two new tokens (2026-12-31, live)
 - **Voice**: the name is written "Giga Dex" in the script, so the narrator says it as two words. In capitals the voice spelled out the letters. Keep it that way in any new take; captions still show GIGA DEX.
-- **Story**: act one is the record (Apex Labs, a working exchange, swaps, stocks, creator pools, "They built it.", $850M+, Cantina's review). Act two is what it brings to Litecoin, on Argent's own test app: trade, earn, open new markets, a place for new LitVM projects to trade. The "$40M in a day" line is gone.
+- **Story**: act one is the record (Apex Labs, a working exchange, swaps, stocks, creator pools, "We built it.", $850M+, Cantina's review). Act two is what it brings to Litecoin, on Argent's own test app: trade, earn, open new markets, a place for new LitVM projects to trade. The "$40M in a day" line is gone.
 - **Ending**: "Argent" lands 8 beats before the track's real last hit; the coin turns once and settles on that hit, then it rings out in a room (`vo2/d3/bed_exp.py`). Before, the music died half a second after the name.
 - **Real material**: 25 zkLTC for 1,209.96 USDC.arb is the quote testnetargentdex.com gave on 2026-12-31. It is test money. The empty figure columns behind "New markets." are faded out. The night sea is the app's own background. The coins falling into a pool stand for new projects; no real project is named.
 - **Tokens**: LITVM is black glass in a steel frame with the blue piece lit; veARG is the ARG coin held in a blue padlock. `gen/kit/tokens.py` (which: litvm, vearg), then `tok20_vearg.py`.
 - Render: `SMP=36 bash run19.sh exp 48.18`. Page preview: seconds 9.05 to 17.05 of the film at 1280x720.
 
-## Round 21: the reel rebuilt around the real GIGA DEX (2026-12-31, local only)
+## Round 21: the reel rebuilt around the real GIGA DEX (2026-12-31, live)
 - The first reel (850 coins, one per $1M) is gone: it sounded like each coin was worth a million. The new one lives in GIGA's own red and black world.
 - **Real material:** their wordmark, moon texture and typeface; screens captured from www.gigadex.fi on 2026-12-31 (swap with a live quote, stock pools, creator page with its running diagram, volume chart); pages of Cantina's report; and Argent's own test app at the end, where a pass of light turns GIGA's swap page into Argent's. No wallet was connected.
 - **Tidied by us:** the chart's filter buttons are painted out so "$850M+" has room, the bars are rebuilt in 3D from the chart's own bar sizes, the red terrain is redrawn, and small token logos were sharpened.
-- Code: `gen/film/giga.js` (the world), `exp.js` (shots), `logo2.py`, `vo2/d3/bed_exp.py` (music opens up on "GIGA" and "$850M", last hit on "Argent"). Captures: `gen/film/tex/giga/` and `research/giga/cap*.js` (this computer only). Quick stills: `bash gen/film/st.sh 1.4,7.7,24 8 3`. Render: `see round 22`.
+- Code: `gen/film/giga.js` (the world), `exp.js` (shots), `logo2.py`, `vo2/d3/bed_exp.py` (music opens up on "GIGA" and "$850M", last hit on "Argent"). Captures: `gen/film/tex/giga/` and `research/giga/cap*.js` (this computer only). Quick stills: `bash gen/film/st.sh 1.4,7.7,24 8 3`. Render: see round 22.
 - `giga_daily.json` is no longer used by the film.
 
-## Round 20: review notes, then the phone (2026-12-31, local only)
+## Round 20: review notes, then the phone (2026-12-31, live)
 - **Nav**: "What you can do" is gone (it only jumped one screen down); "Team" is "Our experience". The footer has the same names in the same order, and no Creator link.
 - **One positioning line everywhere**: "LitVM's native DEX and liquidity hub" (hero, footer, page title, share text).
-- **Tokens**: five rendered stills that differ in colour and shape: LTC Litecoin blue, zkLTC lit azure glass, ARG silver with the azure stroke, veARG a silver padlock, LITVM black. One line of text each. `gen/kit/tokens.py`, `run_tok20.sh`, `tok20_post.py` -> `v2/img/tok20/`. They replaced live 3D coins, so the page does less work. The single LTC beside the thousand ARG, and the Litecoin icon lower down, are Litecoin blue too.
+- **Tokens**: five rendered stills that differ in colour and shape: LTC Litecoin blue, zkLTC lit azure glass, ARG silver with the azure stroke, veARG and LITVM (both redrawn in round 22). One line of text each. `gen/kit/tokens.py`, `run_tok20.sh`, `tok20_post.py` -> `v2/img/tok20/`. They replaced live 3D coins, so the page does less work. The single LTC beside the thousand ARG, and the Litecoin icon lower down, are Litecoin blue too.
 - **Our experience** (`#experience`) replaces "Trace it": the 45 s reel and three facts that link to their source.
 - **The reel** was replaced in round 21.
 - **Phone** (`@media (max-width:760px)` in main.css): hero fits one screen; top bar leaves as you read down; a bottom bar holds "Open testnet app"; the three cards are a swiped row with dots; full-screen menu; every target is 44 px or more, no text under 14 px. Length 8.7 screens, was 10.2.
@@ -50,7 +58,7 @@
 - **New checks**: `tools/phone.js` (screens, overflow, small targets), `tools/touch.js` (menu, swipe, bars, player; prints ok/FAIL), `tools/desk.js` (one shot per section).
 - Checked: 1440, 1536 and 1920 wide, 768, 430, 390, 360, and 844x390 sideways; every film button at two sizes; section joins; links. Not checked: a real iPhone or Android phone, and the voice and music by ear.
 
-## Where we left off (2026-12-30, round 19 is LIVE)
+## Before that (2026-12-30, round 19)
 - **Live:** https://argent-chi.vercel.app, pushed 2026-12-30 (rounds 10 to 19 together; before that it showed round 9).
   Checked on the live address after the push: every changed file matches this repo, all 8 film buttons play at 1536x776 and 390x844, no page errors.
 - Louie liked the round 18 page and chose the round 19 voice. The voice and music were checked by transcript and level meter, never by ear on our side.
