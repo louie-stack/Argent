@@ -32,13 +32,13 @@
  "launch6": "d3/v_echo/launch6_5.wav",
  "launch7": "d3/v_echo/launch7_5.wav",
  "launch8": "d3/v_echo/launch8_5.wav",
- "exp1": "d3/v_echo/exp1_7.wav",
- "exp2": "d3/v_echo/exp2_7.wav",
- "exp3": "d3/v_echo/exp3_1.wav",
- "exp4": "d3/v_echo/exp4_1.wav",
- "exp5": "d3/v_echo/exp5_1.wav",
- "exp6": "d3/v_echo/exp6_42.wav",
- "exp7": "d3/v_echo/exp7_5.wav",
- "exp8": "d3/v_echo/exp8_1.wav",
- "exp9": "d3/v_echo/exp9_1.wav"
+ "exp1": "d3/v_r22/exp1.wav",
+ "exp2": "d3/v_r22/exp2.wav",
+ "exp3": "d3/v_r22/exp3.wav",
+ "exp4": "d3/v_r22/exp4.wav",
+ "exp5": "d3/v_r22/exp5.wav",
+ "exp6": "d3/v_r22/exp6.wav",
+ "exp7": "d3/v_r22/exp7.wav",
+ "exp8": "d3/v_r22/exp8.wav",
+ "exp9": "d3/v_r22/exp9.wav"
 }

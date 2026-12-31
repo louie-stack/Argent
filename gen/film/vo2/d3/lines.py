@@ -38,14 +38,14 @@ L.update({      # earn and launch, round 17 (facts: research/live docs: liquidit
  'launch7': "Your token. Your pool. Your share.",
  'launch8': "That's creating a pool on Argent.",
 })
-L.update({      # our experience, round 21: the real GIGA DEX (facts: www.gigadex.fi, api.llama.fi/summary/dexs/giga, Cantina report 3 Sep 2026)
+L.update({      # our experience, round 22: the team's record, then what it brings to Litecoin. "Giga Dex" is written as words so the voice says it as words
  'exp1': "Argent is new. The team behind it isn't.",
- 'exp2': "Apex Labs already runs an exchange. It's called GIGA DEX.",
- 'exp3': "You can swap crypto on it.",
- 'exp4': "You can trade tokenised stocks. Nvidia. Apple. The S and P five hundred.",
- 'exp5': "And if you make a pool for your own token, you get a share of every trade.",
- 'exp6': "Since July, people have traded more than eight hundred and fifty million dollars on it.",
- 'exp7': "Over forty million of that came in a single day.",
- 'exp8': "Cantina, a security firm, checked its reward system. No critical issues. No high ones. No medium ones.",
- 'exp9': "Now the same team is building for Litecoin. This is Argent.",
+ 'exp2': "Apex Labs already built a working exchange. It's called Giga Dex.",
+ 'exp3': "Swaps. Tokenised stocks. Creator pools. They built all of it.",
+ 'exp4': "Since July, people have traded more than eight hundred and fifty million dollars on it.",
+ 'exp5': "Cantina, a security firm, checked its reward system. No critical issues. No high ones. No medium ones.",
+ 'exp6': "That's the experience they're bringing to Litecoin.",
+ 'exp7': "With Argent, you can trade your Litecoin, earn from it, and open new markets with it.",
+ 'exp8': "And new projects on Lit V M get a place to trade.",
+ 'exp9': "Same team. New chain. Built for Litecoin. This is Argent.",
 })

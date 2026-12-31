@@ -19,11 +19,19 @@
 4. **For Louie:** two Vercel projects deploy from this repo, `argent` and `argent-g6ix`. Both publish on every push. If only one is needed, he can disconnect the other in Vercel, after checking which one owns argent-chi.vercel.app.
 - Later ideas, not started: a toolkit for Argent (coin states, style guidelines); liquidity risk mentioned in the Earn film.
 
+## Round 22: the reel is about the team, and two new tokens (2026-12-31, local only)
+- **Voice**: the name is written "Giga Dex" in the script, so the narrator says it as two words. In capitals the voice spelled out the letters. Keep it that way in any new take; captions still show GIGA DEX.
+- **Story**: act one is the record (Apex Labs, a working exchange, swaps, stocks, creator pools, "They built it.", $850M+, Cantina's review). Act two is what it brings to Litecoin, on Argent's own test app: trade, earn, open new markets, a place for new LitVM projects to trade. The "$40M in a day" line is gone.
+- **Ending**: "Argent" lands 8 beats before the track's real last hit; the coin turns once and settles on that hit, then it rings out in a room (`vo2/d3/bed_exp.py`). Before, the music died half a second after the name.
+- **Real material**: 25 zkLTC for 1,209.96 USDC.arb is the quote testnetargentdex.com gave on 2026-12-31. It is test money. The empty figure columns behind "New markets." are faded out. The night sea is the app's own background. The coins falling into a pool stand for new projects; no real project is named.
+- **Tokens**: LITVM is black glass in a steel frame with the blue piece lit; veARG is the ARG coin held in a blue padlock. `gen/kit/tokens.py` (which: litvm, vearg), then `tok20_vearg.py`.
+- Render: `SMP=36 bash run19.sh exp 48.07`. Page preview: seconds 9.05 to 17.05 of the film at 1280x720.
+
 ## Round 21: the reel rebuilt around the real GIGA DEX (2026-12-31, local only)
 - The first reel (850 coins, one per $1M) is gone: it sounded like each coin was worth a million. The new one lives in GIGA's own red and black world.
 - **Real material:** their wordmark, moon texture and typeface; screens captured from www.gigadex.fi on 2026-12-31 (swap with a live quote, stock pools, creator page with its running diagram, volume chart); pages of Cantina's report; and Argent's own test app at the end, where a pass of light turns GIGA's swap page into Argent's. No wallet was connected.
 - **Tidied by us:** the chart's filter buttons are painted out so "$850M+" has room, the bars are rebuilt in 3D from the chart's own bar sizes, the red terrain is redrawn, and small token logos were sharpened.
-- Code: `gen/film/giga.js` (the world), `exp.js` (shots), `logo2.py`, `vo2/d3/bed_exp.py` (music opens up on "GIGA" and "$850M", last hit on "Argent"). Captures: `gen/film/tex/giga/` and `research/giga/cap*.js` (this computer only). Quick stills: `bash gen/film/st.sh 1.4,7.7,24 8 3`. Render: `SMP=32 bash run19.sh exp 46.3`.
+- Code: `gen/film/giga.js` (the world), `exp.js` (shots), `logo2.py`, `vo2/d3/bed_exp.py` (music opens up on "GIGA" and "$850M", last hit on "Argent"). Captures: `gen/film/tex/giga/` and `research/giga/cap*.js` (this computer only). Quick stills: `bash gen/film/st.sh 1.4,7.7,24 8 3`. Render: `see round 22`.
 - `giga_daily.json` is no longer used by the film.
 
 ## Round 20: review notes, then the phone (2026-12-31, local only)
@@ -70,7 +78,7 @@
 | different | `different.js` | 56 s | Pixabay 641826, `vo2/d3/bed.py` |
 | trade | `trade.js` | 47 s | Pixabay 133249, `vo2/d3/softbed.py` |
 | earn ("Earn fees") | `earn.js` + `common.js` | 48 s | same track, `soft_earn` |
-| exp ("Our experience") | `exp.js` + `giga.js` | 46 s | Pixabay 499581, `vo2/d3/bed_exp.py` |
+| exp ("Our experience") | `exp.js` + `giga.js` | 48 s | Pixabay 499581, `vo2/d3/bed_exp.py` |
 | launch ("Create a pool") | `launch.js` + `common.js` | 46 s | same track, `soft_launch` |
 1. **Words:** change the line in `vo2/lines.py`, `vo2/d3/lines.py` and `vo2/text.json`. Record in `vo2/d3` with `gen.py v_echo <seeds> <keys>`, score with `score1.py`, put the take in `vo2/picks.json`, then `python prep.py <keys>` in `vo2`. Timing between lines is PACE in `film.js`.
 2. **Look:** `node shoot.js <film> still <dir> t1,t2 4` gives stills at those seconds. Look at them before rendering.

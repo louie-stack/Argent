@@ -29,7 +29,7 @@ export async function giga(w) {
       const g = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .1, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 3, curveSegments: 16 }), new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, metalness: .9, roughness: .3 })); g.position.z = -.125; g.castShadow = true; G.add(g); G.slab = g; }
     G.at = (x, y, px) => [(x / px - .5) * W, H / 2 - y / px * W]; return G; };
   // ---- a word that is struck into place, letter by letter ----
-  const word = (txt, size, o = {}) => { const red = o.red, T = w.letters(txt, size, { geist: true, d: o.d || .16, ls: o.ls === undefined ? -.035 : o.ls, mats: red ? [redF, redS] : [face, side] }); T.ms.forEach(m => { m.renderOrder = 6; });
+  const word = (txt, size, o = {}) => { const red = o.red, T = w.letters(txt, size, { geist: !o.own, d: o.d || .16, ls: o.ls === undefined ? (o.own ? -.028 : -.035) : o.ls, mats: red ? [redF, redS] : [face, side] }); T.ms.forEach(m => { m.renderOrder = 6; });
     T.hit = (t, a, b = 1e9, st = .022, from = 5) => { let v = false; T.ms.forEach((m, i) => { const u = (t - a - i * st) / .3, k = u <= 0 ? 0 : 1 - Math.pow(1 - cl(u), 4), z = ease((t - b - i * .006) / .18); m.position.z = (1 - k) * from / size; m.position.y = -z * 1.4; m.rotation.x = (1 - k) * -.5; m.scale.setScalar(1 - z * .999); m.visible = u > 0 && z < 1; v = v || m.visible; }); T.visible = v; }; return T; };
   // ---- small print in their mono face ----
   await new FontFace('GM', `url(/__film/tex/geistmono.woff2)`).load().then(f => document.fonts.add(f));
